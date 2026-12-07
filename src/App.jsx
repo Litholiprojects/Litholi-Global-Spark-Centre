@@ -1,0 +1,260 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Building2, CheckCircle2, ChevronDown, CircleHelp, Clock3, FileCheck2, GraduationCap, Handshake, Leaf, LockKeyhole, Mail, Menu, Microscope, Search, ShieldCheck, Sparkles, Users, Wrench, X } from 'lucide-react';
+
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const callApi = async (path, options = {}, token = '') => {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(options.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
+  return data;
+};
+
+const sectors = [
+  { title: 'Digital skills & technology', text: 'Practical computer skills, productivity tools, digital research and IT foundations.', image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=85', icon: BookOpen },
+  { title: 'Engineering & manufacturing', text: 'Chemical manufacturing, detergents, process operations and quality awareness.', image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1000&q=85', icon: Microscope },
+  { title: 'Construction & trades', text: 'Construction practice, plumbing, bricklaying, welding and technical trade foundations.', image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=85', icon: Wrench },
+  { title: 'Safety & environment', text: 'Occupational health and safety, risk awareness, emergency readiness and environmental practice.', image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1000&q=85', icon: ShieldCheck },
+  { title: 'Agriculture & agribusiness', text: 'Crop production, poultry, livestock and small-scale agricultural enterprise.', image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=85', icon: Leaf },
+  { title: 'Textiles & creative skills', text: 'Sewing, garment construction, pattern making and embroidery.', image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1000&q=85', icon: Sparkles },
+  { title: 'Business & administration', text: 'Entrepreneurship, office administration, customer service and financial literacy.', image: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85', icon: Building2 },
+  { title: 'Career & employability', text: 'CV preparation, LinkedIn development, interview preparation and workplace readiness.', image: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1000&q=85', icon: Users },
+  { title: 'Hospitality & services', text: 'Hospitality standards, housekeeping, service quality and food hygiene awareness.', image: 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=85', icon: Handshake }
+];
+const fallbackCourses = [
+['Computer Practice Fundamentals','Digital Skills','Computer hardware, operating systems, typing, file management and internet safety.'],
+['Professional Document Production','Digital Skills','Create professional documents, reports, forms and correspondence.'],
+['Spreadsheet Preparation and Analysis','Digital Skills','Build spreadsheets, use formulas, format data and prepare reports.'],
+['Presentation Development','Digital Skills','Develop structured presentations and communicate information visually.'],
+['Professional Email and Calendar Management','Digital Skills','Use professional email, calendars and digital collaboration tools.'],
+['IT Support and Basic Troubleshooting','Digital Skills','Understand device, connectivity, printer and software troubleshooting.'],
+['Chemical Manufacturing Fundamentals','Engineering and Manufacturing','Introduction to chemical processes, raw materials, batch records and manufacturing quality.'],
+['Detergent Formulation and Production','Engineering and Manufacturing','Introductory detergent production theory, quality control and safe handling.'],
+['Process Operations Fundamentals','Engineering and Manufacturing','Process flow, equipment, operating procedures and production documentation.'],
+['Quality Control and Laboratory Practice','Engineering and Manufacturing','Sampling, measurements, laboratory records and quality checks.'],
+['Mechanical Engineering Fundamentals','Engineering and Manufacturing','Mechanical systems, maintenance principles and workshop practice.'],
+['Electrical Engineering Fundamentals','Engineering and Manufacturing','Foundational electrical concepts, components and safe work awareness.'],
+['Bricklaying and Masonry Fundamentals','Construction and Trades','Masonry materials, setting out, mortar, blockwork and quality checks.'],
+['Plumbing Fundamentals','Construction and Trades','Water supply, drainage systems, plumbing components and maintenance awareness.'],
+['Welding Fundamentals','Construction and Trades','Welding process overview, material identification, workshop preparation and safety.'],
+['Carpentry and Joinery Fundamentals','Construction and Trades','Tools, materials, measurement, joints and construction practice.'],
+['Painting and Surface Preparation','Construction and Trades','Surface assessment, preparation, coatings and quality inspection.'],
+['Construction Site Practice','Construction and Trades','Site organisation, housekeeping, materials control and safe work practices.'],
+['Occupational Health and Safety Awareness','Safety and Compliance','Workplace health and safety principles, responsibilities and incident prevention.'],
+['Hazard Identification and Risk Assessment','Safety and Compliance','Identify hazards, assess risk and document workplace controls.'],
+['Fire Safety and Emergency Preparedness','Safety and Compliance','Fire prevention, emergency roles and evacuation awareness.'],
+['Environmental Awareness and Waste Management','Safety and Compliance','Waste segregation, pollution prevention and environmental responsibilities.'],
+['Incident Reporting and Investigation Awareness','Safety and Compliance','Document incidents, gather facts and understand corrective action.'],
+['Crop Production Fundamentals','Agriculture','Soil, crop selection, planting, irrigation, crop care and harvesting principles.'],
+['Poultry Production Fundamentals','Agriculture','Poultry housing, flock management, biosecurity, feeding and records.'],
+['Livestock Production Fundamentals','Agriculture','Animal husbandry, welfare, feeding, housing and farm records.'],
+['Agribusiness and Farm Entrepreneurship','Agriculture','Farm planning, costing, markets and agricultural enterprise records.'],
+['Sewing and Garment Construction','Textiles and Creative Skills','Machine operation, fabric handling, patterns, seams and garment finishing.'],
+['Embroidery and Textile Decoration','Textiles and Creative Skills','Embroidery design, machine preparation, stitches and textile finishing.'],
+['Pattern Making and Design','Textiles and Creative Skills','Measurements, pattern drafting principles and garment design.'],
+['Entrepreneurship and Small Business Management','Business and Administration','Business ideas, customers, operations, costing and planning.'],
+['Office Administration and Records Management','Business and Administration','Office workflows, correspondence, records, schedules and administration.'],
+['Customer Service and Professional Communication','Business and Administration','Customer service, communication and complaint handling.'],
+['Basic Bookkeeping and Financial Literacy','Business and Administration','Financial records, cash flow, budgeting and bookkeeping principles.'],
+['CV Development and Job Search Readiness','Career Development','Prepare a clear CV, understand job adverts and organise a job search.'],
+['LinkedIn and Professional Digital Branding','Career Development','Build a professional online profile and networking habits.'],
+['Interview Preparation and Workplace Readiness','Career Development','Prepare for interviews and understand workplace expectations.'],
+['Hospitality, Housekeeping and Hygiene','Hospitality and Services','Hospitality standards, cleaning schedules, service quality and hygiene.'],
+['Food Handling and Hygiene Awareness','Hospitality and Services','Safe food handling, personal hygiene and contamination prevention.']
+];
+const categories = [...new Set(fallbackCourses.map(c => c[1]))];
+const money = value => value == null ? 'Fee to be confirmed' : new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR',maximumFractionDigits:0}).format(Number(value));
+
+function App() {
+  const [page,setPage]=useState('home');
+  const [mobileOpen,setMobileOpen]=useState(false);
+  const [courses,setCourses]=useState([]);
+  const [bursaries,setBursaries]=useState([]);
+  const [search,setSearch]=useState('');
+  const [category,setCategory]=useState('All programmes');
+  const [token,setToken]=useState(localStorage.getItem('litholi_token')||'');
+  const [user,setUser]=useState(null);
+  const [notice,setNotice]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [dashboard,setDashboard]=useState(null);
+  const [adminData,setAdminData]=useState(null);
+  const [verifyCode,setVerifyCode]=useState('');
+  const [verification,setVerification]=useState(null);
+
+  const loadPublic=async()=>{
+    try { const r=await callApi('/api/courses'); setCourses(r.courses||[]); } catch { setCourses([]); }
+    try { const r=await callApi('/api/bursaries'); setBursaries(r.bursaries||[]); } catch { setBursaries([]); }
+  };
+  useEffect(()=>{loadPublic();},[]);
+  useEffect(()=>{
+    if(!token){setUser(null);return;}
+    callApi('/api/auth/me',{},token).then(r=>setUser(r.user)).catch(()=>{localStorage.removeItem('litholi_token');setToken('');setUser(null);});
+  },[token]);
+  useEffect(()=>{
+    if(!user)return;
+    if(user.role==='student')callApi('/api/student/dashboard',{},token).then(setDashboard).catch(e=>setNotice(e.message));
+    if(user.role==='administrator'||user.role==='finance')callApi('/api/admin/overview',{},token).then(setAdminData).catch(e=>setNotice(e.message));
+  },[user,token]);
+
+  const list=useMemo(()=>{
+    const source=courses.length?courses:fallbackCourses.map((c,i)=>({id:null,code:'LGS-'+String(i+1).padStart(3,'0'),title:c[0],category:c[1],description:c[2],duration:'1–2 weeks',entry_requirements:'See programme details',accreditation_status:'Not yet confirmed'}));
+    return source.filter(c=>(category==='All programmes'||c.category===category)&&((c.title+' '+c.description+' '+c.category).toLowerCase().includes(search.toLowerCase())));
+  },[courses,category,search]);
+
+  const goto=(name)=>{setPage(name);setMobileOpen(false);window.scrollTo({top:0,behavior:'smooth'});};
+  const flash=(message)=>{setNotice(message);window.setTimeout(()=>setNotice(''),6000);};
+  const logout=()=>{localStorage.removeItem('litholi_token');setToken('');setUser(null);setDashboard(null);setAdminData(null);goto('home');flash('You have signed out.');};
+
+  const submitAuth=async(e)=>{
+    e.preventDefault();setBusy(true);
+    const form=new FormData(e.currentTarget);
+    const body={email:form.get('email'),password:form.get('password')};
+    if(page==='register'){body.full_name=form.get('full_name');body.phone=form.get('phone');}
+    try{
+      const r=await callApi(page==='register'?'/api/auth/register':'/api/auth/login',{method:'POST',body:JSON.stringify(body)});
+      localStorage.setItem('litholi_token',r.token);setToken(r.token);setUser(r.user);goto('portal');flash('Welcome, '+r.user.full_name+'.');
+    }catch(err){flash(err.message);}
+    finally{setBusy(false);}
+  };
+  const submitAdmissions=async(e)=>{
+    e.preventDefault();setBusy(true);const f=new FormData(e.currentTarget);
+    const body=Object.fromEntries(f.entries());body.course_id=body.course_id?Number(body.course_id):undefined;
+    try{const r=await callApi('/api/admissions/apply',{method:'POST',body:JSON.stringify(body)});e.currentTarget.reset();flash('Application received. Your reference is '+r.application.reference+'.');}
+    catch(err){flash(err.message);}
+    finally{setBusy(false);}
+  };
+  const submitVerify=async(e)=>{
+    e.preventDefault();setVerification(null);
+    try{const r=await callApi('/api/certificates/verify/'+encodeURIComponent(verifyCode.trim()));setVerification(r);}
+    catch(err){setVerification({valid:false,message:err.message});}
+  };
+  const applyBursary=async(id)=>{
+    if(!user){goto('login');flash('Create a student account or sign in to apply for a bursary.');return;}
+    const motivation=window.prompt('Briefly explain why you are applying. Please provide at least 50 characters.');
+    if(!motivation)return;
+    try{const r=await callApi('/api/bursaries/'+id+'/apply',{method:'POST',body:JSON.stringify({motivation})},token);flash('Bursary application submitted. Reference: '+r.application.reference);const d=await callApi('/api/student/dashboard',{},token);setDashboard(d);}
+    catch(err){flash(err.message);}
+  };
+
+  return <div className="site-shell">
+    <div className="topline"><div className="container topline-inner"><span>ENGCOBO · EASTERN CAPE · SOUTH AFRICA</span><span>Skills. Innovation. Opportunity.</span></div></div>
+    <header className="header">
+      <div className="container nav-row">
+        <button className="brand" onClick={()=>goto('home')} aria-label="Litholi home">
+          <img src="/litholi-crest.svg" alt="Litholi Global Spark Centre crest" />
+          <span><strong>LITHOLI GLOBAL</strong><small>SPARK CENTRE (PTY) LTD</small></span>
+        </button>
+        <button className="mobile-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Open navigation">{mobileOpen?<X/>:<Menu/>}</button>
+        <nav className={mobileOpen?'nav-links open':'nav-links'}>
+          <button onClick={()=>goto('home')} className={page==='home'?'active':''}>Home</button>
+          <button onClick={()=>goto('programmes')} className={page==='programmes'?'active':''}>Programmes</button>
+          <button onClick={()=>goto('bursaries')} className={page==='bursaries'?'active':''}>Bursaries</button>
+          <button onClick={()=>goto('about')} className={page==='about'?'active':''}>About</button>
+          <button onClick={()=>goto('verify')} className={page==='verify'?'active':''}>Verify certificate</button>
+          <button className="nav-portal" onClick={()=>goto(user?'portal':'login')}>{user?'My portal':'Student portal'} <ArrowUpRight size={15}/></button>
+        </nav>
+      </div>
+    </header>
+
+    {notice&&<div className="notice container" role="status"><span>{notice}</span><button onClick={()=>setNotice('')} aria-label="Dismiss"><X size={16}/></button></div>}
+
+    {page==='home'&&<main>
+      <section className="hero">
+        <div className="hero-image" aria-hidden="true"></div>
+        <div className="container hero-content">
+          <div className="eyebrow"><span></span> ESTABLISHED 2022 · EASTERN CAPE</div>
+          <h1>Build skills.<br/><em>Shape your</em> future.</h1>
+          <p className="hero-copy">A place to learn practical skills, develop confidence and prepare for meaningful opportunities in work, enterprise and community life.</p>
+          <div className="hero-actions"><button className="btn btn-gold" onClick={()=>goto('programmes')}>Explore programmes <ArrowRight size={17}/></button><button className="btn btn-outline-light" onClick={()=>goto('admissions')}>Apply to study</button></div>
+          <div className="hero-foot"><span><MapPinText/> Kwa Sandile, Tozane, Engcobo</span><span>01 / 09 — Learning divisions</span></div>
+        </div>
+        <div className="hero-side-note">LEARNING · PRACTICE · PROGRESS</div>
+      </section>
+
+      <section className="intro-band">
+        <div className="container intro-grid">
+          <div><div className="eyebrow dark">A CENTRE FOR POSSIBILITY</div><h2>Rooted in community.<br/><em>Connected to opportunity.</em></h2></div>
+          <p>Litholi Global Spark Centre is being developed as a skills development and learning institution serving Engcobo and the wider Eastern Cape. Our programme areas connect digital capability with practical, technical and enterprise skills.</p>
+        </div>
+      </section>
+      <section className="section sectors-section">
+        <div className="container">
+          <div className="section-heading"><div><div className="eyebrow dark">WHAT WE DEVELOP</div><h2>Learning across <em>industries.</em></h2></div><button className="text-link" onClick={()=>goto('programmes')}>View all programmes <ArrowRight size={16}/></button></div>
+          <div className="sector-grid">{sectors.map((s,i)=>{const Icon=s.icon;return <article className="sector-card" key={s.title}><div className="sector-photo"><img src={s.image} alt={'Illustrative training in '+s.title} loading="lazy"/><span className="sector-number">0{i+1}</span></div><div className="sector-body"><div className="sector-icon"><Icon size={19}/></div><h3>{s.title}</h3><p>{s.text}</p><button onClick={()=>{setCategory(s.title==='Digital skills & technology'?'Digital Skills':s.title==='Engineering & manufacturing'?'Engineering and Manufacturing':s.title==='Construction & trades'?'Construction and Trades':s.title==='Safety & environment'?'Safety and Compliance':s.title==='Agriculture & agribusiness'?'Agriculture':s.title==='Textiles & creative skills'?'Textiles and Creative Skills':s.title==='Business & administration'?'Business and Administration':s.title==='Career & employability'?'Career Development':'Hospitality and Services');goto('programmes');}}>Explore area <ArrowUpRight size={14}/></button></div></article>;})}</div>
+        </div>
+      </section>
+      <section className="bursary-feature">
+        <div className="container bursary-feature-grid">
+          <div><div className="eyebrow light">ACCESS TO EDUCATION</div><h2>Funding should not<br/>be the end of a <em>dream.</em></h2><p>Find bursary and scholarship opportunities published by verified funding providers. Check the eligibility requirements and closing dates before applying.</p><button className="btn btn-gold" onClick={()=>goto('bursaries')}>Explore funding opportunities <ArrowRight size={17}/></button></div>
+          <div className="funding-mark"><Award size={65}/><span>LEARN</span><strong>GROW</strong><span>CONTRIBUTE</span></div>
+        </div>
+      </section>
+      <section className="section process-section"><div className="container"><div className="section-heading"><div><div className="eyebrow dark">YOUR NEXT STEP</div><h2>From interest to <em>achievement.</em></h2></div><p className="heading-note">A clear pathway into learning and practical development.</p></div><div className="process-grid">{[['01','Explore','Find a programme aligned with your goals.'],['02','Apply','Submit your application through our admissions process.'],['03','Learn','Engage with facilitators, learning resources and practical sessions.'],['04','Progress','Complete assessments and build evidence of your learning.']].map(x=><div className="process-card" key={x[0]}><span>{x[0]}</span><h3>{x[1]}</h3><p>{x[2]}</p></div>)}</div></div></section>
+      <section className="cta-strip"><div className="container cta-inner"><div><div className="eyebrow light">BEGIN YOUR JOURNEY</div><h2>Make your next move count.</h2></div><button className="btn btn-gold" onClick={()=>goto('admissions')}>Start an application <ArrowRight size={17}/></button></div></section>
+    </main>}
+
+    {page==='programmes'&&<main className="page-main"><PageHero label="LEARNING PORTFOLIO" title={<>Programmes for a <em>changing world.</em></>} text="Explore a broad portfolio of introductory and practical learning programmes across nine industry and professional divisions."/><section className="section"><div className="container"><div className="course-tools"><div className="search-box"><Search size={18}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search programmes, skills or industries"/></div><div className="select-wrap"><select value={category} onChange={e=>setCategory(e.target.value)}><option>All programmes</option>{categories.map(c=><option key={c}>{c}</option>)}</select><ChevronDown size={16}/></div></div><div className="catalogue-meta"><span>{list.length} programme outlines</span><span>Indicative portfolio · availability subject to confirmation</span></div><div className="course-grid">{list.map(c=><article className="course-card" key={c.id||c.code}><div className="course-card-top"><span>{c.category||'Learning programme'}</span><span className="course-code">{c.code}</span></div><h3>{c.title}</h3><p>{c.description}</p><div className="course-meta"><span><Clock3 size={14}/>{c.duration||'Duration to be confirmed'}</span><span>{c.accreditation_status||'Not yet confirmed'}</span></div><div className="course-card-bottom"><span>{money(c.indicative_fee)}</span><button onClick={()=>goto('admissions')}>Apply <ArrowRight size={14}/></button></div></article>)}</div></div></section><section className="notice-band"><div className="container"><ShieldCheck size={22}/><p><strong>Accreditation transparency.</strong> Programme outlines are not automatically accredited qualifications. Accreditation, assessment arrangements, duration, fees and intake availability must be confirmed for each programme before enrolment.</p></div></section></main>}
+
+    {page==='bursaries'&&<main className="page-main"><PageHero label="FUNDING & STUDENT SUPPORT" title={<>Find support for your <em>next chapter.</em></>} text="Explore bursaries and scholarships that the Centre has verified and published. Each opportunity should carry clear eligibility criteria, provider details and a closing date."/><section className="section"><div className="container"><div className="funding-guidance"><div><Award size={24}/><h3>Funding opportunities</h3><p>Only opportunities entered and published by authorised administrators appear here. Check each provider's official application instructions.</p></div><div><FileCheck2 size={24}/><h3>Prepare your documents</h3><p>Applicants may need identity documents, academic records, proof of residence and household income evidence. Requirements differ by funder.</p></div><div><LockKeyhole size={24}/><h3>Track your application</h3><p>Create a student account to submit and track applications when a bursary is accepting applications.</p></div></div>
+        {bursaries.length?<div className="bursary-list">{bursaries.map(b=><article className="bursary-card" key={b.id}><div><span className="status-pill">OPEN</span><h3>{b.title}</h3><p>{b.description}</p><div className="bursary-facts"><span><strong>Provider</strong>{b.provider_name||'See opportunity details'}</span><span><strong>Closing date</strong>{b.closes_at||'See provider details'}</span><span><strong>Funding</strong>{b.funding_value||'As stated by provider'}</span></div><p className="small-note">Eligibility: {(b.eligibility||[]).join(' · ')||'Review the published funding criteria.'}</p></div><button className="btn btn-navy" onClick={()=>applyBursary(b.id)}>Apply / track <ArrowRight size={16}/></button></article>)}</div>:<div className="empty-state"><Award size={34}/><h3>No verified opportunities published at present</h3><p>Funding listings will appear here when provider information, eligibility requirements and application dates have been checked.</p><button className="btn btn-navy" onClick={()=>goto(user?'portal':'register')}>{user?'Open student portal':'Create a student account'} <ArrowRight size={16}/></button></div>}
+      </div></section></main>}
+
+    {page==='about'&&<main className="page-main"><PageHero label="ABOUT THE INSTITUTION" title={<>A spark for learning.<br/><em>A platform for progress.</em></>} text="Litholi Global Spark Centre (Pty) Ltd is a developing skills and learning institution based in the Engcobo area of the Eastern Cape."/><section className="section"><div className="container about-grid"><div><div className="eyebrow dark">OUR PURPOSE</div><h2>Local roots.<br/><em>Wider horizons.</em></h2><p>Our ambition is to create accessible opportunities for young people and adults to strengthen their knowledge, practical capability and readiness for work and enterprise.</p><p>The Centre's learning portfolio brings together digital literacy, technical foundations, safety awareness, agriculture, textiles, business and career development.</p></div><div className="about-panel"><img src="/litholi-crest.svg" alt="Litholi Global Spark Centre crest"/><h3>Learning with purpose</h3><p>Skills · Innovation · Opportunity</p><span>ESTABLISHED 2022</span></div></div></section><section className="section muted-section"><div className="container"><div className="eyebrow dark">OUR PRINCIPLES</div><div className="principles-grid">{[['Access','Create learning pathways that are understandable and welcoming.'],['Practical learning','Connect concepts with supervised practice and real-world context.'],['Integrity','Represent programme status, funding and certification accurately.'],['Progression','Encourage continued learning, career development and enterprise.']].map(x=><div key={x[0]}><h3>{x[0]}</h3><p>{x[1]}</p></div>)}</div></div></section></main>}
+
+    {page==='admissions'&&<main className="page-main"><PageHero label="ADMISSIONS" title={<>Take the first step <em>towards learning.</em></>} text="Submit an expression of interest. The admissions team can review your details and contact you about programme availability and next steps."/><section className="section"><div className="container form-layout"><div className="form-aside"><h2>Application<br/><em>information.</em></h2><p>Complete the form accurately. Submitting an application does not guarantee admission, funding or a place in a programme.</p><div className="contact-line"><MapPinText/><span>Kwa Sandile, Tozane, Engcobo, Eastern Cape</span></div><div className="contact-line"><Mail size={17}/><span>info@litholiprojects.co.za</span></div></div><form className="form-card" onSubmit={submitAdmissions}><h3>Expression of interest</h3><div className="form-grid"><Field label="Full name" name="applicant_name" required/><Field label="Email address" name="email" type="email" required/><Field label="Contact number" name="phone" required/><Field label="Highest education level" name="education_level" placeholder="e.g. Matric, NQF level"/><label className="field full">Programme of interest<select name="course_id"><option value="">Not sure yet / advise me</option>{(courses.length?courses:[]).map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><Field label="Province" name="province" defaultValue="Eastern Cape"/><label className="field full">Tell us about your interest<textarea name="message" rows="4" placeholder="Your learning goals or any questions"/></label></div><button className="btn btn-navy" disabled={busy}>{busy?'Submitting…':'Submit application'} <ArrowRight size={16}/></button><p className="form-privacy">Your details will be used to process this enquiry and contact you about admissions.</p></form></div></section></main>}
+
+    {(page==='login'||page==='register')&&<main className="page-main auth-page"><div className="container auth-wrap"><div className="auth-aside"><img src="/litholi-crest.svg" alt="Litholi crest"/><div className="eyebrow light">LITHOLI DIGITAL CAMPUS</div><h1>{page==='register'?'Create your student account.':'Welcome back.'}</h1><p>Access your learning records, programme applications and student support through one secure portal.</p></div><form className="auth-card" onSubmit={submitAuth}><div className="eyebrow dark">{page==='register'?'NEW STUDENT':'SECURE SIGN IN'}</div><h2>{page==='register'?'Create account':'Sign in to your portal'}</h2>{page==='register'&&<Field label="Full name" name="full_name" required/>}<Field label="Email address" name="email" type="email" required/><Field label="Password" name="password" type="password" required placeholder="At least 10 characters"/>{page==='register'&&<Field label="Contact number" name="phone"/>}<button className="btn btn-navy full-btn" disabled={busy}>{busy?'Please wait…':page==='register'?'Create account':'Sign in'} <ArrowRight size={16}/></button><p>{page==='register'?'Already registered?':'New to Litholi?'} <button type="button" className="inline-link" onClick={()=>goto(page==='register'?'login':'register')}>{page==='register'?'Sign in':'Create a student account'}</button></p><span className="form-privacy">Passwords are protected using secure one-way hashing on the server.</span></form></div></main>}
+
+    {page==='portal'&&<main className="page-main portal-page"><div className="container">{!user?<div className="empty-state"><LockKeyhole size={36}/><h2>Sign in to access your portal</h2><p>Student, facilitator, assessor, finance and administrator access is role-controlled.</p><button className="btn btn-navy" onClick={()=>goto('login')}>Sign in <ArrowRight size={16}/></button></div>:<><div className="portal-header"><div><div className="eyebrow dark">LITHOLI DIGITAL CAMPUS</div><h1>Welcome, <em>{user.full_name.split(' ')[0]}.</em></h1><p>{user.role.replace('_',' ')} account · {user.email}</p></div><button className="btn btn-outline-dark" onClick={logout}>Sign out</button></div>
+      {user.role==='student'?<StudentDashboard data={dashboard} onRefresh={()=>callApi('/api/student/dashboard',{},token).then(setDashboard)} onNotice={flash}/>:<AdminDashboard data={adminData} token={token} onNotice={flash}/>}
+      </>}</div></main>}
+
+    {page==='verify'&&<main className="page-main"><PageHero label="CREDENTIAL AUTHENTICITY" title={<>Verify a Litholi <em>certificate.</em></>} text="Enter the unique verification code printed on a certificate to check its status against the Centre's verification register."/><section className="section"><div className="container verify-wrap"><form className="verify-card" onSubmit={submitVerify}><ShieldCheck size={32}/><h2>Certificate verification</h2><label className="field">Verification code<input value={verifyCode} onChange={e=>setVerifyCode(e.target.value)} required placeholder="Enter certificate verification code"/></label><button className="btn btn-navy">Verify credential <ArrowRight size={16}/></button>{verification&&<div className={verification.valid?'verify-result valid':'verify-result invalid'}>{verification.valid?<CheckCircle2/>:<CircleHelp/>}<div><strong>{verification.valid?'Certificate record found':'Verification unsuccessful'}</strong><p>{verification.message||((verification.certificate.full_name)+' · '+verification.certificate.course_title+' · '+verification.certificate.certificate_number+' · Status: '+verification.certificate.status)}</p></div></div>}</form><p className="verify-note">Verification confirms the record currently held in the Centre's database. It does not independently establish external accreditation or qualification recognition.</p></div></section></main>}
+
+    <footer className="footer"><div className="container footer-top"><div className="footer-brand"><img src="/litholi-crest.svg" alt="Litholi crest"/><div><strong>LITHOLI GLOBAL</strong><span>SPARK CENTRE (PTY) LTD</span></div></div><p>Skills. Innovation. Opportunity.<br/>A learning initiative rooted in Engcobo, Eastern Cape.</p><div className="footer-links"><button onClick={()=>goto('programmes')}>Programmes</button><button onClick={()=>goto('bursaries')}>Bursaries</button><button onClick={()=>goto('admissions')}>Admissions</button><button onClick={()=>goto('verify')}>Certificate verification</button></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Litholi Global Spark Centre (Pty) Ltd. All rights reserved.</span><span>info@litholiprojects.co.za</span></div></footer>
+  </div>;
+}
+
+function PageHero({label,title,text}){return <section className="page-hero"><div className="container"><div className="eyebrow light">{label}</div><h1>{title}</h1><p>{text}</p></div></section>;}
+function Field({label,name,type='text',required=false,placeholder='',defaultValue}){return <label className="field">{label}<input name={name} type={type} required={required} placeholder={placeholder} defaultValue={defaultValue}/></label>;}
+function MapPinText(){return <span className="pin-glyph">⌖</span>;}
+
+function StudentDashboard({data,onRefresh,onNotice}){
+  if(!data)return <div className="empty-state"><div className="loader"></div><p>Loading your student records…</p></div>;
+  const profile=data.profile||{};
+  return <div className="dashboard-grid">
+    <section className="dash-main"><div className="dash-stats"><Stat label="Active enrolments" value={(data.enrolments||[]).filter(x=>x.status==='active').length}/><Stat label="Admission applications" value={(data.admissions||[]).length}/><Stat label="Bursary applications" value={(data.bursaryApplications||[]).length}/><Stat label="Certificates" value={(data.certificates||[]).length}/></div>
+    <DashPanel title="My programmes"><Rows rows={(data.enrolments||[]).map(x=>({title:x.course_title,sub:x.code+' · '+x.status}))} empty="No enrolments yet. Your accepted programmes will appear here."/></DashPanel>
+    <DashPanel title="Admissions tracking"><Rows rows={(data.admissions||[]).map(x=>({title:x.reference,sub:'Application status: '+x.status}))} empty="You do not have admissions applications linked to this account."/></DashPanel>
+    <DashPanel title="Bursary applications"><Rows rows={(data.bursaryApplications||[]).map(x=>({title:x.bursary_title,sub:x.reference+' · '+x.status}))} empty="Bursary applications you submit will be listed here."/></DashPanel>
+    <DashPanel title="Assessment results"><Rows rows={(data.assessments||[]).map(x=>({title:x.assessment_title,sub:x.mark===null?'Not marked':x.mark+' / '+x.max_mark+' · '+x.status}))} empty="Assessment results will appear when they are released."/></DashPanel></section>
+    <aside className="dash-aside"><div className="profile-card"><div className="profile-avatar">{(profile.student_number||'L').slice(0,1)}</div><h3>Student profile</h3><p>{profile.student_number||'Student number pending'}</p><div className="profile-details"><span>{profile.province||'Province not added'}</span><span>{profile.highest_qualification||'Qualification not added'}</span></div><button className="text-link" onClick={()=>onNotice('Profile editing is available through the student profile API; profile editor interface is in the next portal release.')}>Profile details <ArrowRight size={14}/></button></div>
+    <div className="quick-card"><h3>Quick links</h3><button onClick={()=>window.location.assign('/#programmes')}>Browse programmes <ArrowUpRight size={14}/></button><button onClick={()=>window.location.assign('/#bursaries')}>Funding opportunities <ArrowUpRight size={14}/></button><button onClick={onRefresh}>Refresh records <ArrowUpRight size={14}/></button></div></aside>
+  </div>;
+}
+function AdminDashboard({data,token,onNotice}){
+  const [tab,setTab]=useState('overview');
+  const [admissions,setAdmissions]=useState([]);
+  const [bursaryApps,setBursaryApps]=useState([]);
+  const [bursaryForm,setBursaryForm]=useState({title:'',description:'',provider_name:'',closes_at:'',funding_value:'',eligibility:'',status:'draft'});
+  const [loading,setLoading]=useState(false);
+  const load=async()=>{
+    try{const a=await callApi('/api/admin/admissions',{},token);setAdmissions(a.applications||[]);}catch{}
+    try{const b=await callApi('/api/admin/bursary-applications',{},token);setBursaryApps(b.applications||[]);}catch{}
+  };
+  useEffect(()=>{load();},[]);
+  const changeAdmission=async(id,status)=>{try{await callApi('/api/admin/admissions/'+id,{method:'PATCH',body:JSON.stringify({status})},token);await load();onNotice('Admission application updated.');}catch(e){onNotice(e.message);}};
+  const createBursary=async(e)=>{e.preventDefault();setLoading(true);try{await callApi('/api/admin/bursaries',{method:'POST',body:JSON.stringify({...bursaryForm,eligibility:bursaryForm.eligibility.split('\n').filter(Boolean),status:'draft'})},token);setBursaryForm({title:'',description:'',provider_name:'',closes_at:'',funding_value:'',eligibility:'',status:'draft'});onNotice('Bursary saved as draft. Verify the provider and details before publishing.');}catch(err){onNotice(err.message);}finally{setLoading(false);}};
+  return <div className="admin-layout"><aside className="admin-sidebar"><div className="admin-label">MANAGEMENT</div>{[['overview','Overview'],['admissions','Admissions'],['bursaries','Bursaries'],['students','Students & staff']].map(x=><button className={tab===x[0]?'selected':''} key={x[0]} onClick={()=>setTab(x[0])}>{x[1]}</button>)}<div className="admin-note">Your access level: <strong>{'administrator'}</strong></div></aside><div className="admin-content">
+    {tab==='overview'&&<><div className="eyebrow dark">INSTITUTIONAL SNAPSHOT</div><h2>Management overview</h2><div className="dash-stats"><Stat label="Published courses" value={data?.courses??'—'}/><Stat label="Open bursaries" value={data?.openBursaries??'—'}/><Stat label="Recorded payments" value={money(data?.recordedPayments??0)}/><Stat label="User roles tracked" value={(data?.users||[]).length}/></div><DashPanel title="Admissions pipeline"><Rows rows={(data?.admissions||[]).map(x=>({title:x.status.replace('_',' '),sub:x.count+' applications'}))} empty="No admission applications yet."/></DashPanel><DashPanel title="Bursary application pipeline"><Rows rows={(data?.bursaryApplications||[]).map(x=>({title:x.status,sub:x.count+' applications'}))} empty="No bursary applications yet."/></DashPanel></>}
+    {tab==='admissions'&&<><div className="eyebrow dark">APPLICANT MANAGEMENT</div><h2>Admissions applications</h2><div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Programme</th><th>Reference</th><th>Status</th><th>Update</th></tr></thead><tbody>{admissions.map(a=><tr key={a.id}><td>{a.applicant_name}<small>{a.email}</small></td><td>{a.course_title||'Not selected'}</td><td>{a.reference}</td><td><span className="status-pill">{a.status}</span></td><td><select value={a.status} onChange={e=>changeAdmission(a.id,e.target.value)}><option value="received">Received</option><option value="under_review">Under review</option><option value="shortlisted">Shortlisted</option><option value="accepted">Accepted</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option><option value="enrolled">Enrolled</option></select></td></tr>)}</tbody></table>{!admissions.length&&<p className="table-empty">No applications have been received.</p>}</div></>}
+    {tab==='bursaries'&&<><div className="eyebrow dark">FUNDING MANAGEMENT</div><h2>Publish a funding opportunity</h2><p className="admin-intro">New opportunities are saved as drafts. Check the provider, funding terms, eligibility and deadline before publishing through the approved management workflow.</p><form className="form-card admin-form" onSubmit={createBursary}><Field label="Bursary / scholarship title" name="title" required defaultValue={bursaryForm.title}/><label className="field">Description<textarea required minLength="20" value={bursaryForm.description} onChange={e=>setBursaryForm({...bursaryForm,description:e.target.value})}/></label><div className="form-grid"><label className="field">Funding provider<input value={bursaryForm.provider_name} onChange={e=>setBursaryForm({...bursaryForm,provider_name:e.target.value})}/></label><label className="field">Closing date<input type="date" value={bursaryForm.closes_at} onChange={e=>setBursaryForm({...bursaryForm,closes_at:e.target.value})}/></label><label className="field">Funding value / coverage<input value={bursaryForm.funding_value} onChange={e=>setBursaryForm({...bursaryForm,funding_value:e.target.value})}/></label><label className="field full">Eligibility (one item per line)<textarea rows="3" value={bursaryForm.eligibility} onChange={e=>setBursaryForm({...bursaryForm,eligibility:e.target.value})}/></label></div><button className="btn btn-navy" disabled={loading}>{loading?'Saving…':'Save opportunity draft'} <ArrowRight size={16}/></button></form><DashPanel title="Bursary applications"><Rows rows={bursaryApps.map(x=>({title:x.student_name+' · '+x.bursary_title,sub:x.reference+' · '+x.status}))} empty="No bursary applications received."/></DashPanel></>}
+    {tab==='students'&&<><div className="eyebrow dark">PEOPLE & ACCESS</div><h2>Students and staff</h2><p className="admin-intro">Account role management and user directory are available through the secured management API. Access is restricted to authorised administrators.</p><DashPanel title="Role access"><Rows rows={['Administrator','Facilitator','Assessor','Finance','Student','Employer'].map(x=>({title:x,sub:'Role-based permissions'}))} empty=""/></DashPanel></>}
+  </div></div>;
+}
+function Stat({label,value}){return <div className="stat-card"><span>{label}</span><strong>{value}</strong></div>;}
+function DashPanel({title,children}){return <section className="dash-panel"><h3>{title}</h3>{children}</section>;}
+function Rows({rows,empty}){return rows.length?<div className="data-rows">{rows.map((r,i)=><div className="data-row" key={i}><span>{r.title}</span><small>{r.sub}</small></div>)}</div>:<p className="empty-copy">{empty}</p>;}
+export default App;
