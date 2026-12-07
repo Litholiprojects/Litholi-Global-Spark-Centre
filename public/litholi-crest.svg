@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 430" role="img" aria-labelledby="t d">
+<title id="t">Litholi Global Spark Centre crest</title><desc id="d">Navy academic shield with five stars, sunrise, open book and laurel branches.</desc>
+<g fill="#061a3f">
+<path d="M180 8l13 38 40 1-32 24 12 39-33-23-33 23 12-39-32-24 40-1z"/>
+<path d="M70 48l8 24 25 1-20 15 7 25-20-15-20 15 7-25-20-15 25-1zM290 48l8 24 25 1-20 15 7 25-20-15-20 15 7-25-20-15 25-1zM24 108l6 18 19 1-15 11 5 19-15-11-15 11 5-19-15-11 19-1zM336 108l6 18 19 1-15 11 5 19-15-11-15 11 5-19-15-11 19-1z"/>
+<path d="M180 126L332 174l-9 143c-8 65-55 102-143 132-88-30-135-67-143-132l-9-143z"/>
+</g>
+<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+<path d="M180 154v58M146 162l22 52M214 162l-22 52M117 181l47 42M243 181l-47 42M91 207l65 22M269 207l-65 22"/>
+<path d="M130 248a50 50 0 0 1 100 0"/>
+<path d="M106 266v86q38-9 74 20 36-29 74-20v-86q-40-10-74 28-34-38-74-28z"/>
+<path d="M180 294v78M96 275v86q45-7 84 23 39-30 84-23v-86"/>
+<path d="M75 278c-16 35-15 85 12 121 18 24 45 37 70 39M285 278c16 35 15 85-12 121-18 24-45 37-70 39"/>
+<path d="M80 305l-28-9m39 41l-31-2m49 34l-31 9m51 21l-22 18M280 305l28-9m-39 41l31-2m-49 34l31 9m-51 21l22 18"/>
+</g>
+<text x="180" y="401" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="1">EST. 2022</text>
+</svg>
