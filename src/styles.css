@@ -255,3 +255,90 @@
   .nav-links{gap:14px}
   .nav-links button,.nav-links a{font-size:11px}
 }
+
+
+/* Improved readability and brand presentation */
+body{font-size:15px;line-height:1.65}
+.nav-links button,.nav-links a{font-size:13px}
+.brand strong{font-size:18px}
+.brand small{font-size:10px;letter-spacing:1.2px}
+.hero .eyebrow{font-size:14px}
+.hero-copy{font-size:clamp(20px,2vw,25px);line-height:1.24}
+.hero-tagline{font-size:clamp(17px,1.8vw,22px)}
+.hero-pillars span{font-size:12px;line-height:1.35}
+.accreditation-title strong{font-size:14px}
+.accreditation-title small{font-size:11px}
+.accreditation-copy p{font-size:13px;line-height:1.6}
+.authority-tags span{font-size:11px;padding:8px 12px}
+.partner-strip-heading{font-size:13px;padding:8px 20px}
+.partner-strip-heading span{font-size:10px}
+.partner-logo-strip{gap:12px;padding:13px 16px}
+.partner-logo-item{min-height:68px;padding:8px 10px}
+.partner-logo-item img{max-height:60px}
+.partner-logo-item img[src*="Training-force"]{max-width:110px;max-height:58px}
+.partner-logo-item img[src*="social-share"]{max-width:135px;max-height:56px}
+.partner-logo-item img[src*="Transcend"]{max-width:170px;max-height:57px}
+.partner-logo-item img[src*="makwande-careers"]{max-width:160px;max-height:58px}
+.partner-logo-item img[src*="makwande-chemicals"]{max-width:145px;max-height:60px}
+.partner-wordmark{font-size:15px;line-height:1.3}
+.partner-disclaimer{font-size:10px;line-height:1.55}
+.programmes-heading h2{font-size:30px;letter-spacing:-.5px}
+.programmes-heading .eyebrow{font-size:11px}
+.sector-grid{gap:10px}
+.sector-photo{height:180px}
+.sector-caption{min-height:78px;padding:13px 11px;gap:8px}
+.sector-caption span{font-size:11px}
+.sector-caption h3{font-size:13px;line-height:1.42}
+.sector-credit{min-height:22px;padding-top:5px}
+.sector-credit a{font-size:10px}
+.sector-explore{font-size:10px;padding:6px}
+.photo-attribution-note{font-size:11px;line-height:1.6}
+
+/* Brand lockup: Litholi crest and the two Makwande company marks */
+.mkw-brand-section{background:#f5f3ee;padding:48px 0;border-top:1px solid #e6e2d9;border-bottom:1px solid #e6e2d9}
+.mkw-brand-layout{display:grid;grid-template-columns:.86fr 1.14fr;gap:42px;align-items:center}
+.mkw-brand-copy h2{font:800 clamp(28px,3.3vw,40px)/1.16 Manrope;color:#071a3a;letter-spacing:-1.2px;margin:12px 0}
+.mkw-brand-copy h2 em{font-family:Georgia,serif;font-weight:400}
+.mkw-brand-copy p{font-size:15px;line-height:1.75;color:#56657a;margin:0;max-width:500px}
+.mkw-brand-lockup{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;align-items:center;gap:14px;padding:20px;background:#fff;border:1px solid #e1e5ea;border-radius:10px;box-shadow:0 8px 22px rgba(7,26,58,.06);min-height:150px}
+.mkw-brand-mark{min-width:0;min-height:94px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.mkw-brand-mark img{display:block;width:100%;max-width:150px;height:78px;object-fit:contain}
+.mkw-brand-mark.litholi img{max-width:70px;height:78px}
+.mkw-brand-mark strong{font:800 12px Manrope;color:#071a3a;letter-spacing:.7px;text-align:center}
+.mkw-brand-mark small{font:700 9px Manrope;color:#6c7787;letter-spacing:1.4px}
+.mkw-brand-divider{height:72px;width:1px;background:#d9dee6}
+@media(max-width:900px){
+  .mkw-brand-layout{grid-template-columns:1fr;gap:22px}
+  .mkw-brand-copy p{max-width:760px}
+  .mkw-brand-lockup{max-width:850px}
+}
+@media(max-width:680px){
+  body{font-size:15px}
+  .brand strong{font-size:14px}
+  .brand small{font-size:9px}
+  .nav-links button,.nav-links a{font-size:14px}
+  .hero .eyebrow{font-size:12px}
+  .hero-copy{font-size:19px}
+  .hero-pillars span{font-size:11px}
+  .accreditation-title strong{font-size:13px}
+  .accreditation-title small,.accreditation-copy p{font-size:12px}
+  .partner-strip-heading{font-size:11px}
+  .partner-strip-heading span{font-size:9px}
+  .partner-logo-item{min-height:64px}
+  .partner-logo-item img{max-height:55px}
+  .partner-disclaimer{font-size:9px}
+  .programmes-heading h2{font-size:26px}
+  .sector-photo{height:175px}
+  .sector-caption{min-height:76px;padding:11px 9px}
+  .sector-caption h3{font-size:12px;line-height:1.38}
+  .sector-credit a{font-size:9px}
+  .sector-explore{font-size:10px}
+  .photo-attribution-note{font-size:10px}
+  .mkw-brand-section{padding:38px 0}
+  .mkw-brand-lockup{gap:7px;padding:12px 8px;min-height:120px}
+  .mkw-brand-mark img{max-width:100px;height:58px}
+  .mkw-brand-mark.litholi img{max-width:55px;height:62px}
+  .mkw-brand-mark strong{font-size:9px}
+  .mkw-brand-mark small{font-size:7px}
+  .mkw-brand-divider{height:54px}
+}
