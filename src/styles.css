@@ -634,3 +634,19 @@ p{font-size:inherit}
  .business-review-content{min-width:220px;max-width:290px}
  .business-review-row{grid-template-columns:1fr;gap:3px}
 }
+
+
+/* Keep the long business application inside its own expandable approval panel. */
+.business-support-bottom{display:block}
+.business-support-bottom-row{display:flex;align-items:center;justify-content:space-between;gap:25px}
+.business-support-bottom.form-open{padding:22px}
+.business-intake-panel{margin-top:22px;padding:20px;background:#fff;border:1px solid #d9e0e8;border-radius:5px;scroll-margin-top:24px}
+.business-intake-panel .business-intake-form{margin-top:0}
+.business-cta-chevron{transition:transform .2s ease}
+.business-cta-chevron.open{transform:rotate(180deg)}
+@media(max-width:680px){
+  .business-support-bottom{display:block;padding:17px}
+  .business-support-bottom-row{align-items:stretch;flex-direction:column;gap:17px}
+  .business-support-bottom.form-open{padding:13px}
+  .business-intake-panel{margin-top:14px;padding:10px}
+}

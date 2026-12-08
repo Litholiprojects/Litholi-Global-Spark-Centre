@@ -85,6 +85,7 @@ function App() {
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
   const [businessSupportBusy,setBusinessSupportBusy]=useState(false);
+  const [businessSupportFormOpen,setBusinessSupportFormOpen]=useState(false);
   const [businessSupportFeedback,setBusinessSupportFeedback]=useState(null);
   const [dashboard,setDashboard]=useState(null);
   const [adminData,setAdminData]=useState(null);
@@ -299,15 +300,15 @@ function App() {
               <p>{item.copy}</p>
             </article>)}
           </div>
-          <div className="business-support-bottom">
+          <div className={`business-support-bottom ${businessSupportFormOpen?'form-open':''}`}>
+            <div className="business-support-bottom-row">
             <div className="business-support-approval">
               <FileCheck2 size={25}/>
               <div><strong>What happens after approval?</strong><p>Support can continue with operational planning, premises and equipment preparation, supplier and customer connections, branding, marketing, record-keeping and launch planning—based on the approved business plan and available resources.</p></div>
             </div>
-            <button type="button" className="business-support-cta" onClick={()=>document.getElementById('business-support-form')?.scrollIntoView({behavior:'smooth',block:'start'})}>Complete the business support form <ArrowRight size={17}/></button>
-          </div>
-          <p className="business-support-disclaimer">The Centre can assist with preparation, registration support and business-development administration. Company registrations, licences, regulatory permissions and funding decisions remain subject to the relevant authorities and institutions. Funding or approval is not guaranteed.</p>
-
+            <button type="button" className="business-support-cta" aria-expanded={businessSupportFormOpen} aria-controls="business-support-form-panel" onClick={()=>{const opening=!businessSupportFormOpen;setBusinessSupportFormOpen(opening);if(opening)window.setTimeout(()=>document.getElementById('business-support-form-panel')?.scrollIntoView({behavior:'smooth',block:'start'}),100);}}>{businessSupportFormOpen?'Close application form':'Complete the business support form'} <ChevronDown size={17} className={businessSupportFormOpen?'business-cta-chevron open':''}/></button>
+            </div>
+            {businessSupportFormOpen&&<div className="business-intake-panel" id="business-support-form-panel">
           <form className="business-intake-form" id="business-support-form" onSubmit={submitBusinessSupport}>
             <div className="business-intake-heading">
               <div><div className="eyebrow dark">BUSINESS SUPPORT APPLICATION</div><h3>Tell us about your business and what you need.</h3></div>
@@ -387,6 +388,11 @@ function App() {
             {businessSupportFeedback&&<div className={'business-form-feedback '+businessSupportFeedback.type} role="status" aria-live="polite">{businessSupportFeedback.message}</div>}
             <div className="business-form-submit"><p>Fields marked * are required. Your form will be stored securely for authorised Centre staff to review.</p><button className="btn btn-navy" type="submit" disabled={businessSupportBusy}>{businessSupportBusy?'Submitting your application…':'Submit business support application'} <ArrowRight size={17}/></button></div>
           </form>
+            </div>}
+          </div>
+          <p className="business-support-disclaimer">          <p className="business-support-disclaimer">The Centre can assist with preparation, registration support and business-development administration. Company registrations, licences, regulatory permissions and funding decisions remain subject to the relevant authorities and institutions. Funding or approval is not guaranteed.</p>
+
+
 
         </div>
       </section>
