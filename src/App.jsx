@@ -390,7 +390,7 @@ function App() {
           </form>
             </div>}
           </div>
-          <p className="business-support-disclaimer">          <p className="business-support-disclaimer">The Centre can assist with preparation, registration support and business-development administration. Company registrations, licences, regulatory permissions and funding decisions remain subject to the relevant authorities and institutions. Funding or approval is not guaranteed.</p>
+          <p className="business-support-disclaimer">The Centre can assist with preparation, registration support and business-development administration. Company registrations, licences, regulatory permissions and funding decisions remain subject to the relevant authorities and institutions. Funding or approval is not guaranteed.</p>
 
 
 
