@@ -242,3 +242,16 @@
   .sector-caption h3{font-size:10px}
   .programmes-heading h2{font-size:22px}
 }
+
+@media(min-width:1201px){
+  .header .container{width:min(1600px,calc(100% - 48px))}
+  .hero-content{width:min(1600px,calc(100% - 48px))}
+  .accreditation-strip{width:min(1600px,calc(100% - 30px))}
+  .partners-section>.container{width:min(1600px,calc(100% - 30px))}
+  .sectors-section>.container{width:min(1600px,calc(100% - 30px))}
+  .sector-photo{height:174px}
+  .sector-caption h3{font-size:12px;line-height:1.3}
+  .sector-credit a{font-size:8px}
+  .nav-links{gap:14px}
+  .nav-links button,.nav-links a{font-size:11px}
+}
