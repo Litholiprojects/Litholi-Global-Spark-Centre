@@ -97,3 +97,17 @@
 .profile-edit-form{margin-top:14px;padding:18px}
 .profile-edit-form h3{margin-bottom:17px}
 .profile-edit-form .field{margin-bottom:10px}
+
+.privacy-content{max-width:880px}
+.privacy-content h2{font:700 19px Manrope;color:var(--navy);margin:28px 0 8px}
+.privacy-content p{font-size:13px;line-height:1.85;color:#5f6d81}
+.privacy-content a{color:#8a6732;font-weight:700}
+.privacy-updated{font-size:10px;color:#8b95a3;border-bottom:1px solid var(--line);padding-bottom:14px}
+.privacy-contact{padding:15px 18px;background:#f5f3ee;border-left:3px solid #b38d4b}
+.privacy-link{margin-top:-4px;margin-bottom:14px}
+.application-note{margin-top:28px;padding:17px;background:#f5f3ee;border-left:3px solid #b38d4b}
+.application-note strong{font:700 13px Manrope;color:var(--navy)}
+.application-note p{font-size:11px;line-height:1.65}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bursary-apply-form{margin-top:22px;max-width:800px}
+@media(max-width:680px){.privacy-content h2{font-size:17px}.form-actions{flex-direction:column;align-items:stretch}}
