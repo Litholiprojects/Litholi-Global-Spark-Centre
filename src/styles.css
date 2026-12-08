@@ -57,3 +57,22 @@
 .profile-edit-form{text-align:left}
 .profile-edit-form .field{margin-bottom:12px}
 .profile-edit-form .full-btn{margin-top:8px}
+
+.accreditation-section{background:#f6f4ef;padding:68px 0;border-top:1px solid #e5e2db;border-bottom:1px solid #e5e2db}
+.accreditation-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center}
+.accreditation-layout h2{font:700 clamp(30px,3.5vw,42px)/1.2 Manrope;color:var(--navy);letter-spacing:-1.5px;margin:16px 0}
+.accreditation-layout h2 em{font-family:Georgia,serif;font-weight:400}
+.accreditation-copy p{font-size:13px;line-height:1.8;color:#59677b;margin:0 0 13px}
+.accreditation-copy strong{color:#263852}
+.authority-tags{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.authority-tags span{border:1px solid #b6a071;background:#fff;padding:8px 14px;color:#71572e;font-size:11px;font-weight:800;letter-spacing:1px}
+.partners-section{background:#fff;padding:76px 0}
+.partners-section .section-heading{margin:7px 0 25px}
+.partners-section .section-heading h2{margin:0;font-size:39px}
+.partners-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.partner-card{display:flex;align-items:flex-start;gap:15px;padding:20px;border:1px solid var(--line);min-height:122px;background:#fff}
+.partner-mark{width:45px;height:45px;flex:0 0 45px;border:1px solid #b99b68;background:#f6f2e9;display:grid;place-items:center;color:#0b2852;font:800 13px Manrope}
+.partner-card h3{font:700 15px Manrope;color:var(--navy);margin:1px 0 7px}
+.partner-card p{font-size:11px;line-height:1.65;color:#69768a;margin:0}
+.partner-disclaimer{margin:18px 0 0;color:#7b8797;font-size:10px;line-height:1.7}
+@media(max-width:680px){.accreditation-section{padding:52px 0}.accreditation-layout{grid-template-columns:1fr;gap:15px}.partners-section{padding:54px 0}.partners-grid{grid-template-columns:1fr}.partners-section .section-heading h2{font-size:32px}}
