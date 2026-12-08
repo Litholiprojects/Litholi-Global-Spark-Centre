@@ -671,3 +671,25 @@ p{font-size:inherit}
 @media(max-width:680px){
   .footer-book-visual{height:245px}
 }
+
+/* Featured book cover: use the supplied cropped cover artwork, fully visible and never cropped. */
+.footer-book-visual{
+  height:290px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:8px;
+  background:#fff;
+  border-radius:4px;
+}
+.footer-book-visual img{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:contain;
+  object-position:center center;
+}
+@media(max-width:680px){
+  .footer-book-visual{height:260px}
+}

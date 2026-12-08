@@ -478,7 +478,7 @@ function App() {
 
     <footer className="footer">
       <div className="container footer-book-feature">
-        <div className="footer-book-visual"><img src="/images/litholi-book-cover-feature.webp" alt="Makwande Gcora holding his book, Mastering LinkedIn to Land Your Dream Job" loading="lazy" decoding="async"/></div>
+        <div className="footer-book-visual"><img src="/images/makwande-gcora-mastering-linkedin-cover-2026.webp" alt="Book cover of Mastering LinkedIn to Land Your Dream Job by Makwande Gcora" loading="eager" decoding="async" fetchPriority="high"/></div>
         <div className="footer-book-copy">
           <span className="footer-kicker">FEATURED BOOK · VOLUME 1</span>
           <h2>Mastering LinkedIn to Land Your Dream Job</h2>
