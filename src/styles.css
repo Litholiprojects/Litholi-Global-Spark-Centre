@@ -129,3 +129,116 @@
 @media(max-width:680px){.hero-photo-placeholder{right:15px;top:14px;font-size:7px}}
 
 .sector-photo-image{background-repeat:no-repeat;background-color:#e3e8ef}
+
+
+/* Reference-led institutional homepage refresh */
+.hero{min-height:590px;overflow:hidden;align-items:center}
+.hero-image{position:absolute;inset:0 0 0 30%;background-image:linear-gradient(90deg,#071a3a 0%,rgba(7,26,58,.88) 22%,rgba(7,26,58,.40) 48%,rgba(7,26,58,.04) 100%),url('https://commons.wikimedia.org/wiki/Special:FilePath/Apprentice_education_in_South_Africa.jpg?width=1800');background-repeat:no-repeat,no-repeat;background-size:100% 100%,cover;background-position:center,center 42%;opacity:1}
+.hero-content{z-index:2;width:100%;padding:44px 0 46px}
+.hero .eyebrow{font-size:13px;letter-spacing:1.5px}
+.hero h1{font:800 clamp(42px,5vw,68px)/1.02 Manrope;letter-spacing:-2.6px;max-width:610px;margin:17px 0 8px}
+.hero h1 em{font-style:normal;color:#ffd21a}
+.hero-copy{max-width:530px;color:#fff;font:700 clamp(19px,2.1vw,28px)/1.15 Manrope;margin:0}
+.hero-tagline{display:inline-block;margin:13px 0 0;padding:7px 13px;background:#ffd21a;color:#071a3a;font:italic 800 clamp(15px,1.8vw,22px) Manrope;letter-spacing:.1px;transform:skew(-4deg)}
+.hero-pillars{display:flex;align-items:stretch;gap:0;margin:18px 0 0;max-width:650px}
+.hero-pillars span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 9px;text-align:center;color:#fff;font:700 10px/1.2 Manrope;border-right:1px solid rgba(255,255,255,.5)}
+.hero-pillars span:first-child{padding-left:0}
+.hero-pillars span:last-child{border-right:0}
+.hero-pillars svg{color:#fff;stroke-width:2.1}
+.hero-actions{margin-top:20px}
+.hero-actions .btn{font-size:14px;padding:13px 18px;border-radius:3px}
+.hero-actions .btn-gold{background:#ffd21a;color:#071a3a}
+.hero-foot{margin-top:23px;gap:23px;color:#dce5f2;font-size:10px}
+.hero-side-note{display:none}
+.nav-links{gap:12px}
+.nav-links button,.nav-links a{font-size:10.5px;white-space:nowrap}
+.nav-links a.nav-contact{color:#142c51;font:800 10px Manrope;text-decoration:none}
+.nav-links .nav-apply{background:#ffd21a;color:#071a3a;padding:12px 14px;border:0;font-weight:800}
+.nav-links .nav-portal{padding:11px 12px;font-size:10px}
+.accreditation-section{padding:10px 0;background:#f6f7f9;border-top:1px solid #e8ebef;border-bottom:1px solid #e8ebef}
+.accreditation-strip{display:grid;grid-template-columns:1.05fr 1.45fr .85fr;align-items:center;gap:15px;min-height:72px;background:#fff;padding:11px 16px;border:1px solid #e2e6eb;border-radius:12px;box-shadow:0 6px 18px rgba(7,26,58,.06)}
+.accreditation-title{display:flex;align-items:center;gap:10px}
+.accreditation-seal{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;background:#071a3a;color:#fff;border-radius:50%}
+.accreditation-title strong{display:block;color:#071a3a;font:800 12px Manrope;letter-spacing:.2px}
+.accreditation-title small{display:block;color:#5c687a;font-size:9px;line-height:1.35;margin-top:3px}
+.accreditation-copy p{margin:0;color:#4d5b70;font-size:10px;line-height:1.5}
+.accreditation-copy strong{color:#122748}
+.authority-tags{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
+.authority-tags span{padding:8px 10px;border:1px solid #d8dfe8;color:#071a3a;background:#f8fafc;font:800 10px Manrope;letter-spacing:.5px}
+.partners-section{padding:12px 0 14px;background:#fff}
+.partner-strip-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 12px;width:fit-content;padding:7px 18px;background:#ffd21a;color:#071a3a;border-radius:0 0 10px 10px;font:800 11px Manrope;letter-spacing:.45px}
+.partner-strip-heading span{font-size:9px;letter-spacing:.2px}
+.partner-logo-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:10px;padding:9px 12px;border:1px solid #e1e6eb;border-radius:10px;background:#fff}
+.partner-logo-item{display:flex;align-items:center;justify-content:center;min-width:0;min-height:52px;padding:5px 8px;border-right:1px solid #d8dee7}
+.partner-logo-item:last-child{border-right:0}
+.partner-logo-item>a{display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-decoration:none}
+.partner-logo-item img{display:block;max-width:100%;width:auto;height:auto;max-height:48px;object-fit:contain}
+.partner-logo-item img[src*="Training-force"]{max-width:90px;max-height:52px}
+.partner-logo-item img[src*="social-share"]{max-width:115px;max-height:46px}
+.partner-logo-item img[src*="Transcend"]{max-width:150px;max-height:45px}
+.partner-logo-item img[src*="makwande-careers"]{max-width:140px;max-height:48px}
+.partner-logo-item img[src*="makwande-chemicals"]{max-width:125px;max-height:52px}
+.partner-wordmark{display:block;color:#0a274d;text-align:center;font:800 13px/1.15 Manrope;letter-spacing:.2px}
+.partner-disclaimer{margin:9px 0 0;text-align:center;color:#8390a0;font-size:8px;line-height:1.5}
+.sectors-section{padding:15px 0 34px;background:#f7f8fa}
+.programmes-heading{text-align:center;margin:0 0 14px}
+.programmes-heading .eyebrow{justify-content:center}
+.programmes-heading h2{margin:7px 0 0;color:#071a3a;font:800 24px Manrope;letter-spacing:-.6px}
+.sector-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.sector-card{min-width:0;background:#fff;border:1px solid #d9dfe7;border-radius:7px;overflow:hidden;box-shadow:0 4px 12px rgba(7,26,58,.05);transition:transform .2s,box-shadow .2s}
+.sector-card:hover{transform:translateY(-3px);box-shadow:0 9px 20px rgba(7,26,58,.12)}
+.sector-photo{height:155px;position:relative;overflow:hidden;background:#e4e8ee}
+.sector-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .3s}
+.sector-card:hover .sector-photo img{transform:scale(1.025)}
+.sector-caption{position:relative;display:flex;align-items:flex-start;gap:6px;min-height:65px;padding:10px 8px;background:#071a3a;color:#fff}
+.sector-caption span{flex:0 0 auto;color:#ffd21a;font:800 9px Manrope}
+.sector-caption h3{margin:0;color:#fff;font:700 10px/1.35 Manrope}
+.sector-credit{min-height:17px;padding:4px 6px 0;text-align:center}
+.sector-credit a{color:#778397;font-size:7px;text-decoration:none}
+.sector-credit a:hover{text-decoration:underline}
+.sector-explore{display:flex;align-items:center;gap:4px;margin:0 auto 6px;padding:4px 6px;border:0;background:transparent;color:#98733d;font:800 8px Manrope}
+.photo-attribution-note{margin:12px auto 0;max-width:980px;text-align:center;color:#7a8696;font-size:9px;line-height:1.55}
+@media(max-width:1200px){
+  .nav-links{gap:8px}
+  .nav-links button,.nav-links a{font-size:9.5px}
+  .sector-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sector-photo{height:175px}
+}
+@media(max-width:900px){
+  .hero{min-height:570px}
+  .hero-image{inset:0 0 0 20%;background-position:center,center}
+  .accreditation-strip{grid-template-columns:1fr 1.25fr}
+  .authority-tags{grid-column:1/-1;justify-content:center}
+  .partner-logo-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .partner-logo-item:nth-child(3){border-right:0}
+  .partner-logo-item:nth-child(4),.partner-logo-item:nth-child(5),.partner-logo-item:nth-child(6){border-top:1px solid #e4e8ee;padding-top:10px}
+}
+@media(max-width:680px){
+  .nav-links{gap:2px}
+  .nav-links .nav-contact{padding:10px 0}
+  .hero{min-height:640px;align-items:flex-start}
+  .hero-image{inset:0;background-image:linear-gradient(90deg,rgba(7,26,58,.97),rgba(7,26,58,.72)),url('https://commons.wikimedia.org/wiki/Special:FilePath/Apprentice_education_in_South_Africa.jpg?width=1800');background-size:100% 100%,cover;background-position:center,center}
+  .hero-content{padding-top:64px;padding-bottom:34px}
+  .hero h1{font-size:clamp(38px,11vw,51px);letter-spacing:-1.6px}
+  .hero-copy{font-size:18px;max-width:440px}
+  .hero-tagline{font-size:15px}
+  .hero-pillars{display:grid;grid-template-columns:repeat(3,1fr);row-gap:13px;max-width:440px}
+  .hero-pillars span{border-right:1px solid rgba(255,255,255,.34);font-size:9px}
+  .hero-pillars span:nth-child(3){border-right:0}
+  .hero-pillars span:nth-child(4){border-right:1px solid rgba(255,255,255,.34)}
+  .hero-actions{max-width:380px;flex-direction:row;flex-wrap:wrap}
+  .hero-actions .btn{font-size:11px;padding:12px 13px}
+  .accreditation-strip{grid-template-columns:1fr;gap:9px;padding:13px}
+  .accreditation-copy p{text-align:left}
+  .authority-tags{grid-column:auto;justify-content:flex-start}
+  .partner-strip-heading{font-size:9px;padding:7px 12px}
+  .partner-logo-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .partner-logo-item{min-height:54px;border-right:1px solid #e2e6eb!important}
+  .partner-logo-item:nth-child(2n){border-right:0!important}
+  .partner-logo-item:nth-child(n+3){border-top:1px solid #e2e6eb;padding-top:9px}
+  .sector-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .sector-photo{height:165px}
+  .sector-caption{min-height:62px}
+  .sector-caption h3{font-size:10px}
+  .programmes-heading h2{font-size:22px}
+}
