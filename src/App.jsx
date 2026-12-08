@@ -219,6 +219,7 @@ function App() {
       <AccreditationNotice />
       <PartnersSection />
       <MakwandeBrandLockup />
+      <FounderImpactSection />
       <section className="section sectors-section">
         <div className="container">
           <div className="programmes-heading"><div className="eyebrow dark">SKILLS · TRAINING · EMPLOYMENT</div><h2>Our Training Programmes</h2></div>
@@ -351,6 +352,35 @@ function MakwandeBrandLockup(){
         <div className="mkw-brand-mark"><img src="/images/makwande-careers-from-team-photo.webp" alt="Makwande Careers logo"/></div>
         <div className="mkw-brand-divider"></div>
         <div className="mkw-brand-mark"><img src="/images/makwande-chemicals-from-team-photo.webp" alt="Makwande Chemicals logo"/></div>
+      </div>
+    </div>
+  </section>;
+}
+function FounderImpactSection(){
+  return <section className="founder-impact-section" id="founder">
+    <div className="container">
+      <div className="founder-impact-kicker"><span></span> LEADERSHIP · REACH · OPPORTUNITY</div>
+      <div className="founder-impact-grid">
+        <div className="founder-impact-portrait">
+          <img src="/images/founder-makwande-gcora.webp" alt="Makwande Gcora, Founder and Director of Litholi Global Spark Centre" loading="lazy" decoding="async"/>
+          <div className="founder-impact-portrait-label"><strong>MAKWANDE GCORA</strong><span>FOUNDER &amp; DIRECTOR</span></div>
+        </div>
+        <div className="founder-impact-content">
+          <div className="eyebrow dark">FROM ENGCOBO TO A GLOBAL PROFESSIONAL NETWORK</div>
+          <h2>Leadership with <em>reach and purpose.</em></h2>
+          <h3>Makwande Gcora</h3>
+          <p className="founder-impact-role">Founder &amp; Director · Litholi Global Spark Centre</p>
+          <p className="founder-impact-bio">A Chemical Engineer and entrepreneur, Makwande Gcora brings together skills development, career support and enterprise-building. Through Makwande Careers and Makwande Chemicals, his work connects people, industry and practical opportunities. At Litholi Global Spark Centre, that experience supports a clear ambition: strengthen skills locally in Engcobo while creating pathways to opportunity across South Africa and beyond.</p>
+          <div className="founder-impact-stats">
+            <div><strong>322,000+</strong><span>LinkedIn followers</span></div>
+            <div><strong>30M+</strong><span>Post impressions · 365 days</span></div>
+            <div><strong>200+</strong><span>Graduates supported · 4 years</span></div>
+          </div>
+          <p className="founder-impact-global">GLOBAL PROFESSIONAL VISIBILITY</p>
+          <p className="founder-impact-global-copy">A network connecting graduates, jobseekers, recruiters, employers, HR professionals and training organisations. The platform creates opportunities for conversations, visibility and collaboration that extend beyond South Africa’s borders.</p>
+          <a className="founder-linkedin-button" href="https://za.linkedin.com/in/makwandegcora" target="_blank" rel="noopener noreferrer">View Founder’s LinkedIn profile <ArrowUpRight size={17}/></a>
+          <p className="founder-impact-source">LinkedIn figures are snapshots of the Founder’s personal profile and recent published activity, not the Centre’s own page metrics. Impressions are content views, not unique individuals; totals change over time. Graduate-support figure reflects opportunities accessed through internships, learnerships, recruitment and employment support.</p>
+        </div>
       </div>
     </div>
   </section>;
