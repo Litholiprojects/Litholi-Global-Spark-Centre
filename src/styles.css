@@ -443,3 +443,11 @@ p{font-size:inherit}
   .founder-linkedin-button{font-size:12px}
   .founder-impact-source{font-size:9px}
 }
+
+/* Programme card images: local 3x3 training gallery crop */
+.sector-photo{height:200px;position:relative;overflow:hidden;background:#e4e8ee}
+.sector-photo-tile{width:100%;height:100%;background-repeat:no-repeat;background-size:300% 300%;background-color:#e4e8ee}
+.sector-photo-tile[role="img"]{display:block}
+.sector-credit{font-size:9px;letter-spacing:1.1px;font-weight:800;color:#8b6d38;margin:0 21px 12px}
+.photo-attribution-note{font-size:12px;line-height:1.7;color:var(--muted);margin:18px 0 0}
+@media(max-width:680px){.sector-photo{height:190px}.sector-credit{font-size:9px}}
