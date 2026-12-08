@@ -109,7 +109,7 @@ export function EmployerDashboard({ token, onNotice }) {
       {jobs.map(j=><tr key={j.id}><td><strong>{j.title}</strong><small>{j.organisation}</small></td><td>{j.location||'—'}</td><td><Status value={j.status}/></td><td>{dateLabel(j.created_at)}</td></tr>)}
     </Table></div>
     <div className="admin-panel"><h3>Candidate applications</h3><Table headers={['Candidate','Vacancy','Submitted','Pipeline status']} empty={!applications.length?'No candidate applications received yet.':null}>
-      {applications.map(a=><tr key={a.id}><td><strong>{a.student_name}</strong><small>{a.student_email}</small></td><td>{a.job_title}</td><td>{dateLabel(a.created_at)}</td><td><select value={a.status} onChange={e=>update(a.id,e.target.value)}><option value="submitted">Submitted</option><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="offered">Offered</option><option value="declined">Declined</option></select></td></tr>)}
+      {applications.map(a=><tr key={a.id}><td><strong>{a.student_name}</strong><small>{a.student_email}</small></td><td>{a.job_title}</td><td>{dateLabel(a.created_at)}</td><td><select value={a.status} onChange={e=>update(a.id,e.target.value)}><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="offered">Offered</option><option value="declined">Declined</option></select></td></tr>)}
     </Table></div>
   </section>;
 }
