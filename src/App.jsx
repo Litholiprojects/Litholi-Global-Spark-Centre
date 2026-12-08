@@ -336,7 +336,7 @@ function PartnersSection(){
     {name:'Chemin', logo:'/images/chemin-official-logo.webp', href:'https://www.chemin.co.za/', alt:'Official Chemin logo — South African Chemical Technology Incubator'},
     {name:'ECDC', logo:'https://cisp.cachefly.net/assets/articles/images/resized/0001170898_resized_slide1.jpeg', href:'https://www.ecdc.co.za/', alt:'Eastern Cape Development Corporation official corporate emblem'},
     {name:'Eastern Cape Department of Education', logo:'https://www.ecdoe.gov.za/assets/img/logos/growth-logo.png', href:'https://www.ecdoe.gov.za/', alt:'Eastern Cape Department of Education official Building Blocks for Growth logo'},
-    {name:'CAPACITI', logo:null, href:'https://capaciti.org.za/', descriptor:'INTERNSHIP & TALENT SUPPORT', alt:'CAPACITI wordmark'}
+    {name:'CAPACITI', logo:'https://ngobeni96.github.io/website/Logo.jpg', href:'https://capaciti.org.za/', alt:'CAPACITI brand emblem'}
   ];
   return <section className="partners-section" id="partners"><div className="container">
     <div className="partner-strip-heading"><strong>OUR PARTNERS &amp; INSTITUTIONAL STAKEHOLDERS</strong><span>BUILDING SKILLS &amp; OPPORTUNITY</span></div>
