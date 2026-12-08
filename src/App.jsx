@@ -13,13 +13,14 @@ const callApi = async (path, options = {}, token = '') => {
 };
 
 const sectors = [
-  { title: 'Engineering & Technical Training', category: 'Engineering and Manufacturing', image: '/images/litholi-training-gallery.webp', position: '0% 0%', alt: 'South African trainees working together in a technical workshop.' },
-  { title: 'Chemical Manufacturing & Laboratory Skills', category: 'Engineering and Manufacturing', image: '/images/litholi-training-gallery.webp', position: '50% 0%', alt: 'Learners undertaking practical chemical manufacturing and production training.' },
-  { title: 'Construction, Plumbing & Bricklaying', category: 'Construction and Trades', image: '/images/litholi-training-gallery.webp', position: '0% 50%', alt: 'Trainee completing practical bricklaying and construction skills training.' },
+  { title: 'Engineering & Technical Training', category: 'Engineering and Manufacturing', image: '/images/litholi-training-gallery.webp', position: '100% 100%', alt: 'South African trainees inspecting technical equipment and industrial machinery in a workshop.' },
+  { title: 'Chemical Manufacturing & Production', category: 'Engineering and Manufacturing', image: '/images/litholi-training-gallery.webp', position: '50% 0%', alt: 'Learner carrying out practical chemical manufacturing work with production equipment.' },
+  { title: 'Laboratory & Quality Control', category: 'Engineering and Manufacturing', image: '/images/litholi-training-gallery.webp', position: '100% 0%', alt: 'Learner practising laboratory techniques and chemical quality checks.' },
+  { title: 'Construction, Plumbing & Bricklaying', category: 'Construction and Trades', image: '/images/litholi-training-gallery.webp', position: '0% 50%', alt: 'Learner completing practical bricklaying and construction skills training.' },
   { title: 'Welding & Fabrication', category: 'Construction and Trades', image: '/images/litholi-training-gallery.webp', position: '50% 50%', alt: 'Learner practising welding and metal fabrication in a workshop.' },
-  { title: 'Agriculture & Poultry Farming', category: 'Agriculture', image: '/images/litholi-training-gallery.webp', position: '100% 50%', alt: 'Agriculture and poultry farming practical training.' },
+  { title: 'Agriculture & Poultry Farming', category: 'Agriculture', image: '/images/litholi-training-gallery.webp', position: '100% 50%', alt: 'Learners developing practical agricultural and crop-production skills.' },
   { title: 'Sewing, Clothing & Embroidery', category: 'Textiles and Creative Skills', image: '/images/litholi-training-gallery.webp', position: '0% 100%', alt: 'Learners developing sewing and textile production skills.' },
-  { title: 'Computer & Digital Skills', category: 'Digital Skills', image: '/images/litholi-training-gallery.webp', position: '100% 100%', alt: 'Learners developing computer and digital skills in a training room.' }
+  { title: 'Computer & Digital Skills', category: 'Digital Skills', image: '/images/litholi-training-gallery.webp', position: '50% 100%', alt: 'Learners developing computer and digital skills in a training room.' }
 ];
 const fallbackCourses = [
 ['Computer Practice Fundamentals','Digital Skills','Computer hardware, operating systems, typing, file management and internet safety.'],
