@@ -198,8 +198,9 @@ function App() {
         <div className="hero-image" aria-hidden="true"></div>
         <div className="container hero-content">
           <div className="eyebrow"><span></span> ESTABLISHED 2022 · EASTERN CAPE</div>
-          <h1>Build skills.<br/><em>Shape your</em> future.</h1>
-          <p className="hero-copy">A place to learn practical skills, develop confidence and prepare for meaningful opportunities in work, enterprise and community life.</p>
+          <h1>We are building<br/><em>manpower in Engcobo.</em></h1>
+          <p className="hero-copy">From Engcobo, Eastern Cape, we are strengthening practical skills and contributing to national skills development across South Africa.</p>
+          <p className="hero-tagline">Sizisa Intuthuko Emakhaya</p>
           <div className="hero-actions"><button className="btn btn-gold" onClick={()=>goto('programmes')}>Explore programmes <ArrowRight size={17}/></button><button className="btn btn-outline-light" onClick={()=>goto('admissions')}>Apply to study</button></div>
           <div className="hero-foot"><span><MapPinText/> Kwa Sandile, Tozane, Engcobo</span><span>01 / 09 — Learning divisions</span></div>
         </div>
@@ -209,7 +210,7 @@ function App() {
       <section className="intro-band">
         <div className="container intro-grid">
           <div><div className="eyebrow dark">A CENTRE FOR POSSIBILITY</div><h2>Rooted in community.<br/><em>Connected to opportunity.</em></h2></div>
-          <p>Litholi Global Spark Centre is being developed as a skills development and learning institution serving Engcobo and the wider Eastern Cape. Our programme areas connect digital capability with practical, technical and enterprise skills.</p>
+          <p>Litholi Global Spark Centre is being developed in Engcobo, Eastern Cape, to build local manpower and contribute to national skills development across South Africa. Sizisa Intuthuko Emakhaya — developing skills, strengthening communities and opening pathways to opportunity.</p>
         </div>
       </section>
       <section className="section sectors-section">
