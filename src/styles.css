@@ -182,7 +182,7 @@
 .partner-logo-item img[src*="Chemin-logo-footer"]{max-width:145px;max-height:48px}
 .partner-logo-item img[src*="0001170898_resized_slide1"]{max-width:76px;max-height:48px}
 .partner-logo-item img[src*="growth-logo"]{max-width:118px;max-height:50px}
-.partner-logo-item img[src*="Logo.jpg"]{max-width:52px;max-height:52px}
+.partner-logo-item img[src*="capaciti-logo-mark.jpg"],.partner-logo-item img.capaciti-partner-logo{width:76px;height:76px;max-width:76px;max-height:76px;object-fit:contain}
 .partner-wordmark{display:block;color:#0a274d;text-align:center;font:800 13px/1.15 Manrope;letter-spacing:.2px}
 .partner-wordmark-with-caption{display:flex;flex-direction:column;align-items:center;gap:4px}
 .partner-wordmark-with-caption small{color:#99753f;font:800 7px/1.2 Manrope;letter-spacing:.8px}
