@@ -314,7 +314,62 @@ function App() {
     {page==='privacy'&&<main className="page-main"><PageHero label="INFORMATION & DATA PROTECTION" title={<>Learner information. <em>Handled with care.</em></>} text="This notice explains the information Litholi Global Spark Centre requests through its website and learner systems, and how that information is used."/><section className="section"><div className="container privacy-content"><div className="privacy-updated">Website privacy notice · Draft for institutional review · Last updated 8 December 2026</div><h2>1. Who is responsible for your information?</h2><p>Litholi Global Spark Centre (Pty) Ltd, based at Kwa Sandile, Tozane, Engcobo, Eastern Cape, South Africa, is responsible for the learner and application information submitted through this platform. Privacy enquiries can be sent to <a href="mailto:info@litholiprojects.co.za">info@litholiprojects.co.za</a>.</p><h2>2. What information may be collected?</h2><p>Depending on the service you use, the Centre may collect your name, contact details, date of birth, identity or passport reference, address, education and employment history, selected programme, emergency contact, learner support requests, bursary interest, application correspondence, attendance, assessment, enrolment, finance and certificate records. Technical logs may also be generated when you use the website.</p><h2>3. Why is the information used?</h2><p>Information is used to process admissions, create learner records, communicate about applications, administer programmes, support attendance and assessment, respond to learner support needs, manage funding applications, administer invoices and verify certificates. Information will not be requested for unrelated purposes through this form.</p><h2>4. Who may receive the information?</h2><p>Access is intended to be limited to authorised Centre personnel who need the information for their duties. Relevant information may be shared with a funding provider, delivery partner, employer, regulator or other authorised institution only where it is needed for a stated programme purpose and an appropriate basis and safeguards are in place. Being named as a prospective collaborator on this website does not automatically give an organisation access to learner records.</p><h2>5. Security and document handling</h2><p>The Centre will apply access controls and reasonable technical and organisational safeguards to learner records. Do not submit bank card details or unrelated sensitive information. The current application form does not accept supporting-document uploads; only send identity, academic or household-finance documents through a secure channel formally confirmed by the Centre.</p><h2>6. Retention and correction</h2><p>Records should be retained only for as long as required for the application, learning, funding, financial, legal and institutional purposes for which they were collected. You may contact the Centre to ask about access to or correction of information, or to raise a privacy concern. Requests may require identity verification before action is taken.</p><h2>7. Applicants under 18</h2><p>Where an applicant is under 18, the Centre may need to obtain appropriate parent or guardian involvement or consent before processing certain information or confirming enrolment. The admissions team should provide the correct process through an appropriate secure channel.</p><h2>8. Changes and review</h2><p>This is an operational website notice and must be reviewed and approved by the Centre's designated Information Officer or legal adviser before being treated as the final institutional privacy policy. The Centre may update it as its systems and processes develop.</p><p className="privacy-contact"><strong>Privacy enquiries:</strong> <a href="mailto:info@litholiprojects.co.za">info@litholiprojects.co.za</a></p></div></section></main>}
     {page==='verify'&&<main className="page-main"><PageHero label="CREDENTIAL AUTHENTICITY" title={<>Verify a Litholi <em>certificate.</em></>} text="Enter the unique verification code printed on a certificate to check its status against the Centre's verification register."/><section className="section"><div className="container verify-wrap"><form className="verify-card" onSubmit={submitVerify}><ShieldCheck size={32}/><h2>Certificate verification</h2><label className="field">Verification code<input value={verifyCode} onChange={e=>setVerifyCode(e.target.value)} required placeholder="Enter certificate verification code"/></label><button className="btn btn-navy">Verify credential <ArrowRight size={16}/></button>{verification&&<div className={verification.valid?'verify-result valid':'verify-result invalid'}>{verification.valid?<CheckCircle2/>:<CircleHelp/>}<div><strong>{verification.valid?'Certificate record found':'Verification unsuccessful'}</strong><p>{verification.message||((verification.certificate.full_name)+' · '+verification.certificate.course_title+' · '+verification.certificate.certificate_number+' · Status: '+verification.certificate.status)}</p></div></div>}</form><p className="verify-note">Verification confirms the record currently held in the Centre's database. It does not independently establish external accreditation or qualification recognition.</p></div></section></main>}
 
-    <footer className="footer"><div className="container footer-top"><div className="footer-brand"><img src="/litholi-crest.svg" alt="Litholi crest"/><div><strong>LITHOLI GLOBAL</strong><span>SPARK CENTRE (PTY) LTD</span></div></div><p>Skills. Innovation. Opportunity.<br/>A learning initiative rooted in Engcobo, Eastern Cape.</p><div className="footer-links"><button onClick={()=>goto('programmes')}>Programmes</button><button onClick={()=>goto('bursaries')}>Bursaries</button><button onClick={()=>goto('admissions')}>Admissions</button><button onClick={()=>goto('verify')}>Certificate verification</button><button onClick={()=>goto('privacy')}>Privacy notice</button></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Litholi Global Spark Centre (Pty) Ltd. All rights reserved.</span><span>info@litholiprojects.co.za</span></div></footer>
+    <footer className="footer">
+      <div className="container footer-book-feature">
+        <div className="footer-book-visual"><img src="/images/litholi-author-book-feature.webp" alt="Makwande Gcora holding his book, Mastering LinkedIn to Land Your Dream Job" loading="lazy" decoding="async"/></div>
+        <div className="footer-book-copy">
+          <span className="footer-kicker">FEATURED BOOK · VOLUME 1</span>
+          <h2>Mastering LinkedIn to Land Your Dream Job</h2>
+          <p className="footer-book-subtitle">Stand Out &amp; Connect</p>
+          <p>A practical guide for jobseekers and professionals who want to strengthen their LinkedIn presence, build meaningful connections and improve their visibility to opportunities.</p>
+          <p className="footer-book-author">By Makwande Gcora</p>
+          <div className="footer-book-actions">
+            <a className="footer-primary-link" href="https://wa.me/27774573727?text=Hello%20Litholi%20Global%20Spark%20Centre%2C%20I%20would%20like%20to%20enquire%20about%20Mastering%20LinkedIn%20to%20Land%20Your%20Dream%20Job." target="_blank" rel="noopener noreferrer">Enquire about the book <ArrowUpRight size={15}/></a>
+            <a className="footer-secondary-link" href="mailto:info@litholiprojects.co.za?subject=Book%20enquiry%20-%20Mastering%20LinkedIn%20to%20Land%20Your%20Dream%20Job">Email an enquiry</a>
+          </div>
+        </div>
+      </div>
+      <div className="container footer-directory">
+        <section className="footer-column footer-location">
+          <div className="footer-brand"><img src="/litholi-crest.svg" alt="Official Litholi Global Spark Centre crest"/><div><strong>LITHOLI GLOBAL</strong><span>SPARK CENTRE (PTY) LTD</span></div></div>
+          <p className="footer-tagline">Skills. Innovation. Opportunity.<br/>A learning initiative rooted in Engcobo, Eastern Cape.</p>
+          <h3>VISIT OUR CENTRE</h3>
+          <p className="footer-address">Kwa Sandile, Tozane<br/>Engcobo, Chris Hani District<br/>Eastern Cape 5050<br/>South Africa</p>
+          <a className="footer-text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Kwa%20Sandile%2C%20Tozane%2C%20Engcobo%2C%20Eastern%20Cape%205050%2C%20South%20Africa" target="_blank" rel="noopener noreferrer"><MapPinText/> Get directions to the campus <ArrowUpRight size={13}/></a>
+        </section>
+        <section className="footer-column">
+          <h3>CONTACT THE CENTRE</h3>
+          <a className="footer-contact-link" href="tel:+27774573727"><span>PHONE</span>077 457 3727</a>
+          <a className="footer-contact-link" href="https://wa.me/27774573727" target="_blank" rel="noopener noreferrer"><span>WHATSAPP</span>Message our team <ArrowUpRight size={13}/></a>
+          <a className="footer-contact-link" href="mailto:info@litholiprojects.co.za"><span>EMAIL</span>info@litholiprojects.co.za <ArrowUpRight size={13}/></a>
+          <p>For admissions, programme information, learner support and general enquiries.</p>
+          <a className="footer-text-link" href="https://za.linkedin.com/in/makwandegcora" target="_blank" rel="noopener noreferrer">Founder: Makwande Gcora on LinkedIn <ArrowUpRight size={13}/></a>
+        </section>
+        <nav className="footer-column footer-nav-column" aria-label="Explore Litholi">
+          <h3>EXPLORE</h3>
+          <button onClick={()=>goto('home')}>Home</button>
+          <button onClick={()=>goto('about')}>About the Centre</button>
+          <button onClick={()=>goto('programmes')}>Training programmes</button>
+          <button onClick={()=>goto('admissions')}>Admissions &amp; applications</button>
+          <button onClick={()=>goto('bursaries')}>Bursaries &amp; scholarships</button>
+          <button onClick={()=>goto('home')}>Partners &amp; stakeholders</button>
+        </nav>
+        <nav className="footer-column footer-nav-column" aria-label="Learner resources">
+          <h3>LEARNER RESOURCES</h3>
+          <button onClick={()=>goto(user?'portal':'login')}>Student portal <ArrowUpRight size={13}/></button>
+          <button onClick={()=>goto('register')}>Create learner account</button>
+          <button onClick={()=>goto('verify')}>Certificate verification</button>
+          <button onClick={()=>goto('privacy')}>Privacy notice</button>
+          <a href="https://za.linkedin.com/company/litholi-global-spark-academy" target="_blank" rel="noopener noreferrer">Litholi on LinkedIn <ArrowUpRight size={13}/></a>
+          <p className="footer-fee-note"><strong>Application fee: R250</strong> per programme application. Registration and tuition fees are separate charges.</p>
+        </nav>
+      </div>
+      <div className="container footer-bottom">
+        <span>© {new Date().getFullYear()} Litholi Global Spark Centre (Pty) Ltd. All rights reserved.</span>
+        <span>Engcobo · Eastern Cape · South Africa</span>
+        <span><a href="mailto:info@litholiprojects.co.za">info@litholiprojects.co.za</a></span>
+      </div>
+    </footer>
   </div>;
 }
 
