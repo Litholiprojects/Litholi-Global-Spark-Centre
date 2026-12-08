@@ -76,7 +76,11 @@ const BUSINESS_SUPPORT_DOCUMENTS = ["Owner / director identification documents",
 
 
 function App() {
-  const [page,setPage]=useState('home');
+  const [page,setPage]=useState(()=> {
+    const params = new URLSearchParams(window.location.search);
+    const requestedPortal = params.get('portal') === 'admin';
+    return requestedPortal ? (localStorage.getItem('litholi_token') ? 'portal' : 'login') : 'home';
+  });
   const [mobileOpen,setMobileOpen]=useState(false);
   const [courses,setCourses]=useState([]);
   const [bursaries,setBursaries]=useState([]);
@@ -228,7 +232,7 @@ function App() {
           <button onClick={()=>goto('about')} className={page==='about'?'active':''}>About Us</button>
           <a className="nav-contact" href="https://wa.me/27774573727" target="_blank" rel="noopener noreferrer">WhatsApp 077 457 3727</a>
           <button className="nav-apply" onClick={()=>goto('admissions')}>Apply Now</button>
-          <button className="nav-portal" onClick={()=>goto(user?'portal':'login')}>{user?'My portal':'Student portal'} <ArrowUpRight size={15}/></button>
+          <button className="nav-portal" onClick={()=>goto(user?'portal':'login')}>{user&&user.role!=='student'&&user.role!=='employer'?'Administration portal':user?'My portal':'Student portal'} <ArrowUpRight size={15}/></button>
         </nav>
       </div>
     </header>
