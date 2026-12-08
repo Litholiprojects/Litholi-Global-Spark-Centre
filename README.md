@@ -18,9 +18,31 @@ React + Vite institutional website connected to the Node.js / PostgreSQL platfor
 
 Learners can create an account with a full profile and programme application. The system creates a student number and application reference in one database transaction. The dashboard includes admissions tracking, enrolments, funding applications, learning progress, assessment results, certificates, invoices and profile updates.
 
-## Admin portal
+## Administration portal
 
-Authorised administrators can review admissions, publish verified bursary opportunities, view programme outlines and manage user roles. Additional workflows are delivered through protected backend APIs and can be expanded without replacing the existing data model.
+The authenticated administration workspace is available to authorised staff after sign-in. It uses the same PostgreSQL records as the public admissions and learner portals; it is not a separate or duplicated database.
+
+Administrator workspace modules:
+
+- Management overview and institutional indicators.
+- Admissions review, application-fee status and authorised CV downloads.
+- Learner registry and enrolment management.
+- Attendance sessions and digital registers.
+- Assessments, learner marks and feedback.
+- Certificate issue, status management and verification records.
+- Programme catalogue, learning modules and learner progress.
+- Business-support case management and restricted supporting-document access.
+- Invoices, manual payment allocation and outstanding-balance monitoring.
+- Bursaries, scholarships and learner funding applications.
+- Vacancies, candidate applications and employer directory.
+- Institutional announcements.
+- User accounts, staff role assignment and account activation.
+- Audit trail for sensitive administrative events.
+- Reports and exports, including role-aware CSV exports for the available institutional datasets.
+
+Access is role-based. Administrators have the full institutional workspace; finance users receive finance, funding and learner reporting access; facilitators and assessors see the academic and learner workflows required for their responsibilities. API permissions remain enforced by the backend and are not controlled only by hiding interface tabs.
+
+Sign in through the website and open the portal. The first administrator account must be created through the one-time bootstrap process; the bootstrap token is held in the private Render environment and must never be published or shared.
 
 ## Environment
 
