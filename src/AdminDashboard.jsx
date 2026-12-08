@@ -32,7 +32,7 @@ const roleTabs = {
     ['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity],
     ['business-support','Business support',Building2],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],
     ['careers','Jobs & applications',BriefcaseBusiness],['employers','Employers',Building2],
-    ['communications','Communications',Megaphone],['people','Users & access',Users],['audit','Audit trail',Activity]
+    ['communications','Communications',Megaphone],['people','Users & access',Users],['audit','Audit trail',Activity],['reports','Reports & exports',ArrowDownToLine]
   ],
   facilitator: [
     ['overview','Overview',LayoutDashboard],['admissions','Admissions',FileText],['learners','Learners',GraduationCap],
@@ -44,7 +44,7 @@ const roleTabs = {
     ['assessments','Assessments',ClipboardCheck],['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity]
   ],
   finance: [
-    ['overview','Overview',LayoutDashboard],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],['learners','Learners',GraduationCap]
+    ['overview','Overview',LayoutDashboard],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],['learners','Learners',GraduationCap],['reports','Reports & exports',ArrowDownToLine]
   ]
 };
 
@@ -223,6 +223,51 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const recordPayment=async e=>{e.preventDefault();if(!payment)return;if(await action(()=>adminApi('/api/admin/invoices/'+payment.invoice_id+'/payments',{method:'POST',body:JSON.stringify({amount:Number(payment.amount),method:payment.method,provider_reference:payment.provider_reference||undefined})},token),'Payment recorded.'))setPayment(null);};
   const submitBursary=async e=>{e.preventDefault();if(await action(()=>adminApi('/api/admin/bursaries',{method:'POST',body:JSON.stringify({...bursaryForm,closes_at:bursaryForm.closes_at||undefined,external_url:bursaryForm.external_url||undefined,status:'draft'})},token),'Funding opportunity saved as draft.'))setBursaryForm({title:'',description:'',provider_name:'',external_url:'',closes_at:'',funding_value:''});};
   const submitAnnouncement=async e=>{e.preventDefault();if(await action(()=>adminApi('/api/admin/announcements',{method:'POST',body:JSON.stringify({...announcement,published:false})},token),'Announcement saved as a draft.'))setAnnouncement({title:'',body:'',audience:'all'});};
+
+  const reportItems = isFinance ? [
+    { title:'Learner registry', description:'Learner identities, student numbers and contact records.', rows:students },
+    { title:'Invoices and payment records', description:'Invoice balances, charges and recorded payments.', rows:invoices },
+    { title:'Funding opportunities', description:'Bursaries and scholarship opportunities.', rows:bursaries },
+    { title:'Funding applications', description:'Learner funding applications and review outcomes.', rows:bursaryApps }
+  ] : [
+    { title:'Admissions', description:'Applications, references, programme choices and application-fee status.', rows:admissions },
+    { title:'Learner registry', description:'Learner identities, student numbers and contact records.', rows:students },
+    { title:'Enrolments', description:'Learner-to-programme registrations, cohorts and enrolment status.', rows:enrolments },
+    { title:'Attendance sessions', description:'Scheduled sessions and attendance register records.', rows:sessions },
+    { title:'Assessments', description:'Assessment definitions, due dates and assessment status.', rows:assessments },
+    { title:'Certificates', description:'Issued credentials, verification codes and certificate status.', rows:certificates },
+    { title:'Programmes', description:'Programme catalogue, publication and delivery information.', rows:courses },
+    { title:'Learning modules', description:'Programme modules and learning-resource references.', rows:modules },
+    { title:'Learning progress', description:'Learner module completion and progress records.', rows:learningProgress },
+    { title:'Business support', description:'Enterprise-support cases and case-management status.', rows:businessApps },
+    { title:'Invoices and payments', description:'Charges, balances and recorded payment information.', rows:invoices },
+    { title:'Funding opportunities', description:'Bursaries and scholarship opportunities.', rows:bursaries },
+    { title:'Funding applications', description:'Learner funding applications and review outcomes.', rows:bursaryApps },
+    { title:'Vacancies', description:'Centre and employer job opportunities.', rows:jobs },
+    { title:'Job applications', description:'Candidate applications and recruitment pipeline status.', rows:jobApps },
+    { title:'Employers', description:'Employer accounts and organisation records.', rows:employers },
+    { title:'Announcements', description:'Institutional notices and publication settings.', rows:announcements },
+    { title:'Users and access', description:'Portal account roles and account activation status.', rows:users },
+    { title:'Audit trail', description:'Administrative activity and recorded audit events.', rows:auditLogs }
+  ];
+  const downloadCsv = (filename, rows) => {
+    if (!rows?.length) { onNotice('There are no records in this section to export yet.'); return; }
+    const columns = [...new Set(rows.flatMap(row => Object.keys(row || {})))];
+    const cell = value => {
+      const raw = value == null ? '' : (typeof value === 'object' ? JSON.stringify(value) : String(value));
+      return '"' + raw.replaceAll('"','""') + '"';
+    };
+    const csv = [columns.map(cell).join(','), ...rows.map(row => columns.map(column => cell(row[column])).join(','))].join('\r\n');
+    const blob = new Blob(['\ufeff',csv], { type:'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+  };
 
   return <div className="admin-shell">
     <aside className="admin-rail">
@@ -424,6 +469,23 @@ export default function AdminDashboard({data,token,onNotice,role}) {
 
       {tab==='audit'&&<section><SectionHeading eyebrow="SECURITY & ACCOUNTABILITY" title="Audit trail" note="A chronological record of sensitive staff actions, downloads, status changes and administrative events."/>
         <Table headers={['Date / time','Actor','Action','Entity','Record','Metadata']} empty={!auditLogs.length?'No audit events recorded yet.':null}>{auditLogs.map(l=><tr key={l.id}><td>{dateTime(l.created_at)}</td><td>{l.actor_name||'System'}<small>{l.actor_email||''}</small></td><td>{l.action}</td><td>{l.entity_type||'—'}</td><td>{l.entity_id||'—'}</td><td><code>{JSON.stringify(l.metadata||{})}</code></td></tr>)}</Table>
+      </section>}
+
+      {tab==='reports'&&<section>
+        <SectionHeading eyebrow="INSTITUTIONAL REPORTING" title="Reports and data exports" note="Export current records from the central system. Exports follow the permissions of your signed-in account." actions={<button className="admin-btn primary" onClick={()=>downloadCsv('litholi-all-records.csv',reportItems.flatMap(report=>report.rows.map(row=>({record_type:report.title,...row}))))}><ArrowDownToLine size={15}/> Export all available records</button>}/>
+        <div className="admin-grid four">
+          <Metric label="Available datasets" value={reportItems.length} caption="Role-authorised report groups"/>
+          <Metric label="Total records" value={reportItems.reduce((total,report)=>total+report.rows.length,0)} caption="Records currently loaded"/>
+          <Metric label="Learner accounts" value={students.length} caption="Learner registry records"/>
+          <Metric label="Finance records" value={invoices.length} caption="Invoice records available"/>
+        </div>
+        <div className="admin-grid two">
+          {reportItems.map((report,index)=><article className="admin-panel" key={report.title}>
+            <div className="admin-report-head"><div><h3>{report.title}</h3><p>{report.description}</p></div><span>{report.rows.length.toLocaleString('en-ZA')} records</span></div>
+            <button className="admin-btn secondary small" onClick={()=>downloadCsv('litholi-'+report.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.csv',report.rows)}><ArrowDownToLine size={14}/> Export CSV</button>
+          </article>)}
+        </div>
+        <p className="admin-report-note">Exports are generated from records returned to this authorised session. Supporting document binaries are not included in CSV files; use the relevant learner or case record to access a permitted document.</p>
       </section>}
 
       {busy&&<div className="admin-saving"><span/> Saving changes…</div>}
