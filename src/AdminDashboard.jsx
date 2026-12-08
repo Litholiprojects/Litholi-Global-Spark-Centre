@@ -264,14 +264,14 @@ export default function AdminDashboard({data,token,onNotice,role}) {
       </section>}
 
       {tab==='enrolments'&&<section><SectionHeading eyebrow="PROGRAMME REGISTRATION" title="Enrolment management" note="Create a learner-to-programme record and monitor progression from active registration to completion or withdrawal."/>
-        <div className="admin-panel"><h3>Register a learner</h3><form className="admin-form-grid" onSubmit={submitEnrolment}>
+        {isAdmin&&<div className="admin-panel"><h3>Register a learner</h3><form className="admin-form-grid" onSubmit={submitEnrolment}>
           <Field label="Learner *"><select required value={newEnrolment.student_id} onChange={e=>setNewEnrolment({...newEnrolment,student_id:e.target.value})}><option value="">Select learner</option>{students.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number||s.email}</option>)}</select></Field>
           <Field label="Programme *"><select required value={newEnrolment.course_id} onChange={e=>setNewEnrolment({...newEnrolment,course_id:e.target.value})}><option value="">Select programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></Field>
           <Field label="Cohort / intake"><input value={newEnrolment.cohort} onChange={e=>setNewEnrolment({...newEnrolment,cohort:e.target.value})}/></Field>
           <Field label="Start date"><input type="date" value={newEnrolment.start_date} onChange={e=>setNewEnrolment({...newEnrolment,start_date:e.target.value})}/></Field>
           <Field label="Expected completion"><input type="date" value={newEnrolment.expected_end_date} onChange={e=>setNewEnrolment({...newEnrolment,expected_end_date:e.target.value})}/></Field>
           <div className="wide"><button className="admin-btn primary" disabled={busy||!students.length||!courses.length}>Create enrolment <ArrowRight size={14}/></button></div>
-        </form></div>
+        </form></div>}
         <Table headers={['Learner','Programme','Cohort','Start','Expected end','Status']} empty={!filteredEnrolments.length?'No enrolments recorded.':null}>
           {filteredEnrolments.map(e=><tr key={e.id}><td><strong>{e.student_name}</strong><small>{e.student_number||e.student_email}</small></td><td>{e.course_code} · {e.course_title}</td><td>{e.cohort||'—'}</td><td>{dateLabel(e.start_date)}</td><td>{dateLabel(e.expected_end_date)}</td><td><select value={e.status} onChange={x=>updateEnrolment(e,x.target.value)}><option value="active">Active</option><option value="completed">Completed</option><option value="deferred">Deferred</option><option value="withdrawn">Withdrawn</option></select></td></tr>)}
         </Table>
