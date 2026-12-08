@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Award, BookOpen, Building2, CheckCircle2, ChevronDown, CircleHelp, Clock3, FileCheck2, GraduationCap, Handshake, Leaf, LockKeyhole, Mail, Menu, Microscope, Search, ShieldCheck, Sparkles, Users, Wrench, X } from 'lucide-react';
+import AdminDashboard, { EmployerDashboard } from './AdminDashboard.jsx';
 
 const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const callApi = async (path, options = {}, token = '') => {
@@ -108,7 +109,7 @@ function App() {
   useEffect(()=>{
     if(!user)return;
     if(user.role==='student')callApi('/api/student/dashboard',{},token).then(setDashboard).catch(e=>setNotice(e.message));
-    if(user.role==='administrator'||user.role==='finance')callApi('/api/admin/overview',{},token).then(setAdminData).catch(e=>setNotice(e.message));
+    if(['administrator','finance','facilitator','assessor'].includes(user.role))callApi('/api/admin/overview',{},token).then(setAdminData).catch(e=>setNotice(e.message));
   },[user,token]);
 
   const list=useMemo(()=>{
@@ -177,14 +178,10 @@ function App() {
     setBusinessSupportFeedback(null);
     const form=e.currentTarget;
     const f=new FormData(form);
-    const body=Object.fromEntries(f.entries());
-    body.support_needs=f.getAll('support_needs');
-    body.documents_available=f.getAll('documents_available');
-    body.funding_amount=body.funding_amount?Number(body.funding_amount):undefined;
-    body.privacy_consent=f.get('privacy_consent')==='on';
-    body.approval_acknowledgement=f.get('approval_acknowledgement')==='on';
+    f.set('privacy_consent',f.get('privacy_consent')==='on'?'true':'false');
+    f.set('approval_acknowledgement',f.get('approval_acknowledgement')==='on'?'true':'false');
     try{
-      const r=await callApi('/api/business-support/apply',{method:'POST',body:JSON.stringify(body)});
+      const r=await callApi('/api/business-support/apply',{method:'POST',body:f});
       setBusinessSupportFeedback({type:'success',message:'Your business-support application has been received. Reference: '+r.application.reference+'. Our team will review the information and contact you.'});
       form.reset();
     }catch(error){
@@ -369,8 +366,10 @@ function App() {
             </div>
             <div className="business-form-section">
               <h4><span>06</span> Documents you already have</h4>
-              <p className="business-form-help">Tick what is currently available. Do not upload identity, bank or financial documents in this form; the Centre will advise on a secure submission channel if documents are needed.</p>
+              <p className="business-form-help">Tick the documents you already have. You can also attach supporting documents below. Do not upload bank card details or information that is unrelated to this business-support request.</p>
               <div className="business-documents-grid">{BUSINESS_SUPPORT_DOCUMENTS.map(x=><label className="business-check-option" key={x}><input type="checkbox" name="documents_available" value={x}/><span>{x}</span></label>)}</div>
+              <label className="field business-upload-field">Attach supporting documents (optional)<input type="file" name="business_documents" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png"/></label>
+              <p className="business-form-help">Accepted formats: PDF, DOC, DOCX, JPG and PNG. Maximum 8 files, 8 MB each and 25 MB combined. Files are linked to this application reference and are available only to authorised Centre staff.</p>
             </div>
             <div className="business-form-section">
               <h4><span>07</span> Timing, resources and additional information</h4>
@@ -476,7 +475,7 @@ function App() {
       {page==='setup'&&<p className="form-privacy">The one-time setup token is available only in your private Render service environment. Setup closes automatically after the first administrator is created.</p>}
     </form></div></main>}
     {page==='portal'&&<main className="page-main portal-page"><div className="container">{!user?<div className="empty-state"><LockKeyhole size={36}/><h2>Sign in to access your portal</h2><p>Student, facilitator, assessor, finance and administrator access is role-controlled.</p><button className="btn btn-navy" onClick={()=>goto('login')}>Sign in <ArrowRight size={16}/></button></div>:<><div className="portal-header"><div><div className="eyebrow dark">LITHOLI DIGITAL CAMPUS</div><h1>Welcome, <em>{user.full_name.split(' ')[0]}.</em></h1><p>{user.role.replace('_',' ')} account · {user.email}</p></div><button className="btn btn-outline-dark" onClick={logout}>Sign out</button></div>
-      {user.role==='student'?<StudentDashboard data={dashboard} token={token} onRefresh={()=>callApi('/api/student/dashboard',{},token).then(setDashboard)} onNotice={flash}/>:<AdminDashboard data={adminData} token={token} onNotice={flash} role={user.role}/>}
+      {user.role==='student'?<StudentDashboard data={dashboard} token={token} onRefresh={()=>callApi('/api/student/dashboard',{},token).then(setDashboard)} onNotice={flash}/>:user.role==='employer'?<EmployerDashboard token={token} onNotice={flash}/>:<AdminDashboard data={adminData} token={token} onNotice={flash} role={user.role}/>}
       </>}</div></main>}
 
     {page==='privacy'&&<main className="page-main"><PageHero label="INFORMATION & DATA PROTECTION" title={<>Learner information. <em>Handled with care.</em></>} text="This notice explains the information Litholi Global Spark Centre requests through its website and learner systems, and how that information is used."/><section className="section"><div className="container privacy-content"><div className="privacy-updated">Website privacy notice · Draft for institutional review · Last updated 8 December 2026</div><h2>1. Who is responsible for your information?</h2><p>Litholi Global Spark Centre (Pty) Ltd, based at Kwa Sandile, Tozane, Engcobo, Eastern Cape, South Africa, is responsible for the learner and application information submitted through this platform. Privacy enquiries can be sent to <a href="mailto:info@litholiprojects.co.za">info@litholiprojects.co.za</a>.</p><h2>2. What information may be collected?</h2><p>Depending on the service you use, the Centre may collect your name, contact details, date of birth, identity or passport reference, address, education and employment history, selected programme, emergency contact, learner support requests, bursary interest, application correspondence, attendance, assessment, enrolment, finance and certificate records. Technical logs may also be generated when you use the website.</p><h2>3. Why is the information used?</h2><p>Information is used to process admissions, create learner records, communicate about applications, administer programmes, support attendance and assessment, respond to learner support needs, manage funding applications, administer invoices and verify certificates. Information will not be requested for unrelated purposes through this form.</p><h2>4. Who may receive the information?</h2><p>Access is intended to be limited to authorised Centre personnel who need the information for their duties. Relevant information may be shared with a funding provider, delivery partner, employer, regulator or other authorised institution only where it is needed for a stated programme purpose and an appropriate basis and safeguards are in place. Being named as a prospective collaborator on this website does not automatically give an organisation access to learner records.</p><h2>5. Security and document handling</h2><p>The Centre will apply access controls and reasonable technical and organisational safeguards to learner records. Applicants may attach an optional CV in PDF, DOC or DOCX format (maximum 8 MB) to a programme application. CV files are stored with the related admissions record and can be downloaded only by authorised administrator or facilitator accounts. Do not upload bank card details or unrelated sensitive information; other supporting documents should only be supplied through a secure channel formally confirmed by the Centre.</p><h2>6. Retention and correction</h2><p>Records should be retained only for as long as required for the application, learning, funding, financial, legal and institutional purposes for which they were collected. You may contact the Centre to ask about access to or correction of information, or to raise a privacy concern. Requests may require identity verification before action is taken.</p><h2>7. Applicants under 18</h2><p>Where an applicant is under 18, the Centre may need to obtain appropriate parent or guardian involvement or consent before processing certain information or confirming enrolment. The admissions team should provide the correct process through an appropriate secure channel.</p><h2>8. Changes and review</h2><p>This is an operational website notice and must be reviewed and approved by the Centre's designated Information Officer or legal adviser before being treated as the final institutional privacy policy. The Centre may update it as its systems and processes develop.</p><p className="privacy-contact"><strong>Privacy enquiries:</strong> <a href="mailto:info@litholiprojects.co.za">info@litholiprojects.co.za</a></p></div></section></main>}
@@ -656,101 +655,4 @@ function StudentDashboard({data,onRefresh,onNotice,token}){
     <div className="quick-card"><h3>Quick links</h3><button onClick={()=>window.location.assign('/#programmes')}>Browse programmes <ArrowUpRight size={14}/></button><button onClick={()=>window.location.assign('/#bursaries')}>Funding opportunities <ArrowUpRight size={14}/></button><button onClick={onRefresh}>Refresh records <ArrowUpRight size={14}/></button></div></aside>
   </div>;
 }
-function AdminDashboard({data,token,onNotice,role}){
-  const [tab,setTab]=useState('overview');
-  const [admissions,setAdmissions]=useState([]);
-  const [invoices,setInvoices]=useState([]);
-  const [businessSupportApps,setBusinessSupportApps]=useState([]);
-  const [paymentForm,setPaymentForm]=useState(null);
-  const [bursaryApps,setBursaryApps]=useState([]);
-  const [bursaryRecords,setBursaryRecords]=useState([]);
-  const [users,setUsers]=useState([]);
-  const [adminCourses,setAdminCourses]=useState([]);
-  const [loading,setLoading]=useState(false);
-  const emptyBursaryForm={title:'',description:'',provider_name:'',provider_website:'',provider_email:'',provider_phone:'',external_url:'',opens_at:'',closes_at:'',funding_value:'',eligibility:'',supported_fields:'',study_level:'',province:'Eastern Cape',coverage:'',application_instructions:''};
-  const [bursaryForm,setBursaryForm]=useState(emptyBursaryForm);
-  const load=async()=>{
-    try{const r=await callApi('/api/admin/admissions',{},token);setAdmissions(r.applications||[]);}catch{}
-    try{const r=await callApi('/api/admin/business-support-applications',{},token);setBusinessSupportApps(r.applications||[]);}catch{}
-    try{const r=await callApi('/api/admin/invoices',{},token);setInvoices(r.invoices||[]);}catch{}
-    try{const r=await callApi('/api/admin/bursary-applications',{},token);setBursaryApps(r.applications||[]);}catch{}
-    try{const r=await callApi('/api/admin/bursaries',{},token);setBursaryRecords(r.bursaries||[]);}catch{}
-    try{const r=await callApi('/api/admin/users',{},token);setUsers(r.users||[]);}catch{}
-    try{const r=await callApi('/api/admin/courses',{},token);setAdminCourses(r.courses||[]);}catch{}
-  };
-  useEffect(()=>{load();},[]);
-  const changeAdmission=async(id,status)=>{try{await callApi('/api/admin/admissions/'+id,{method:'PATCH',body:JSON.stringify({status})},token);await load();onNotice('Admission application updated.');}catch(e){onNotice(e.message);}};
-  const downloadCv=async(application)=>{
-    try{
-      const response=await fetch(API+'/api/admin/admissions/'+application.id+'/cv',{headers:{Authorization:'Bearer '+token}});
-      if(!response.ok){
-        const error=await response.json().catch(()=>({}));
-        throw new Error(error.error||'The CV could not be downloaded.');
-      }
-      const blob=await response.blob();
-      const url=window.URL.createObjectURL(blob);
-      const link=document.createElement('a');
-      link.href=url;
-      link.download=application.cv_filename||('CV-'+application.reference);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(()=>window.URL.revokeObjectURL(url),1000);
-    }catch(error){onNotice(error.message||'The CV could not be downloaded.');}
-  };
-
-  const changeBusinessSupportStatus=async(id,status)=>{try{await callApi('/api/admin/business-support-applications/'+id,{method:'PATCH',body:JSON.stringify({status})},token);await load();onNotice('Business-support application status updated.');}catch(e){onNotice(e.message);}};
-  const recordPayment=async(e)=>{e.preventDefault();if(!paymentForm)return;setLoading(true);try{await callApi('/api/admin/invoices/'+paymentForm.invoice_id+'/payments',{method:'POST',body:JSON.stringify({amount:Number(paymentForm.amount),method:paymentForm.method,provider_reference:paymentForm.provider_reference||undefined})},token);setPaymentForm(null);await load();onNotice('Payment recorded. The invoice and linked application status have been updated.');}catch(error){onNotice(error.message);}finally{setLoading(false);}};
-  const createBursary=async(e)=>{
-    e.preventDefault();setLoading(true);
-    try{
-      await callApi('/api/admin/bursaries',{method:'POST',body:JSON.stringify({
-        ...bursaryForm,
-        eligibility:bursaryForm.eligibility.split('\n').map(x=>x.trim()).filter(Boolean),
-        supported_fields:bursaryForm.supported_fields.split('\n').map(x=>x.trim()).filter(Boolean),
-        study_level:bursaryForm.study_level.split('\n').map(x=>x.trim()).filter(Boolean),
-        province:bursaryForm.province.split(',').map(x=>x.trim()).filter(Boolean),
-        coverage:bursaryForm.coverage.split('\n').map(x=>x.trim()).filter(Boolean),
-        opens_at:bursaryForm.opens_at||undefined,closes_at:bursaryForm.closes_at||undefined,
-        provider_website:bursaryForm.provider_website||undefined,provider_email:bursaryForm.provider_email||undefined,
-        provider_phone:bursaryForm.provider_phone||undefined,external_url:bursaryForm.external_url||undefined
-      })},token);
-      setBursaryForm(emptyBursaryForm);
-      await load();onNotice('Funding opportunity saved as a draft. Verify the provider and official application details before publishing.');
-    }catch(err){onNotice(err.message);}
-    finally{setLoading(false);}
-  };
-  const publishBursary=async(id)=>{try{await callApi('/api/admin/bursaries/'+id,{method:'PATCH',body:JSON.stringify({status:'open'})},token);await load();onNotice('Bursary published to the public funding page.');}catch(e){onNotice(e.message);}};
-  const changeRole=async(id,role)=>{try{await callApi('/api/admin/users/'+id,{method:'PATCH',body:JSON.stringify({role})},token);await load();onNotice('User role updated.');}catch(e){onNotice(e.message);}};
-  return <div className="admin-layout"><aside className="admin-sidebar"><div className="admin-label">INSTITUTIONAL MANAGEMENT</div>{[['overview','Overview'],['admissions','Admissions'],...(role==='administrator'||role==='finance'?[['fees','Fees & payments']]:[]),...(role==='administrator'||role==='facilitator'?[['business-support','Business support']]:[]),['bursaries','Bursaries & scholarships'],['courses','Programmes'],['people','Students & staff']].map(x=><button className={tab===x[0]?'selected':''} key={x[0]} onClick={()=>setTab(x[0])}>{x[1]}</button>)}<div className="admin-note">Access level: <strong>{role?.replace('_',' ')||'authorised staff'}</strong><br/>Manage learner records responsibly and restrict sensitive data to authorised staff.</div></aside><div className="admin-content">
-    {tab==='overview'&&<><div className="eyebrow dark">INSTITUTIONAL SNAPSHOT</div><h2>Management overview</h2><div className="dash-stats"><Stat label="Published course outlines" value={data?.courses??'—'}/><Stat label="Open funding opportunities" value={data?.openBursaries??'—'}/><Stat label="Recorded payments" value={money(data?.recordedPayments??0)}/><Stat label="Registered accounts" value={(data?.users||[]).reduce((n,x)=>n+Number(x.count||0),0)}/></div><div className="admin-kpi-note">Funding opportunities shown here must be verified before publication. Programme outlines are not representations of accredited qualifications.</div><DashPanel title="Admissions pipeline"><Rows rows={(data?.admissions||[]).map(x=>({title:x.status.replace('_',' '),sub:x.count+' applications'}))} empty="No admission applications yet."/></DashPanel><DashPanel title="Bursary application pipeline"><Rows rows={(data?.bursaryApplications||[]).map(x=>({title:x.status,sub:x.count+' applications'}))} empty="No bursary applications yet."/></DashPanel></>}
-    {tab==='admissions'&&<><div className="eyebrow dark">APPLICANT MANAGEMENT</div><h2>Admissions applications</h2><div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Programme</th><th>Reference</th><th>Education</th><th>CV / résumé</th><th>Application fee</th><th>Status</th><th>Review</th></tr></thead><tbody>{admissions.map(a=><tr key={a.id}><td>{a.applicant_name}<small>{a.email} · {a.phone}</small></td><td>{a.course_title||'Not selected'}</td><td>{a.reference}</td><td>{a.education_level||'Not supplied'}</td><td>{a.cv_document_id?<><button type="button" className="inline-link" onClick={()=>downloadCv(a)}>Download CV <ArrowUpRight size={13}/></button><small>{a.cv_filename} · {Math.max(1,Math.ceil(Number(a.cv_file_size||0)/1024))} KB</small></>:<span className="status-pill">Not provided</span>}</td><td><span className="status-pill">{a.application_fee_status||'Not invoiced'}</span>{a.application_fee_amount!=null&&<small>{money(a.application_fee_amount)} · {a.application_fee_invoice||'Invoice'}</small>}</td><td><span className="status-pill">{a.status.replaceAll('_',' ')}</span></td><td><select value={a.status} onChange={e=>changeAdmission(a.id,e.target.value)}><option value="awaiting_application_fee">Awaiting R250 fee</option><option value="received">Received</option><option value="under_review">Under review</option><option value="shortlisted">Shortlisted</option><option value="accepted">Accepted</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option><option value="enrolled">Enrolled</option></select></td></tr>)}</tbody></table>{!admissions.length&&<p className="table-empty">No applications have been received.</p>}</div><button className="btn btn-outline-dark admin-refresh" onClick={load}>Refresh applications <ArrowRight size={15}/></button></>}
-    {tab==='business-support'&&<><div className="eyebrow dark">RURAL ENTERPRISE DEVELOPMENT</div><h2>Business-support applications</h2><p className="admin-intro">Review the full information supplied by entrepreneurs. Treat contact and business information as confidential and use it only for the requested support assessment.</p><div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Business / industry</th><th>Support requested</th><th>Received</th><th>Application status</th><th>Full intake</th></tr></thead><tbody>{businessSupportApps.map(a=><tr key={a.id}><td>{a.full_name}<small>{a.email}<br/>{a.phone}</small><small>Ref: {a.reference}</small></td><td>{a.business_name||'Name not supplied'}<small>{a.industry}</small><small>{String(a.business_stage||'').replaceAll('_',' ')}</small></td><td>{(a.support_needs||[]).slice(0,3).join(' · ')}{(a.support_needs||[]).length>3&&<small>+ {(a.support_needs||[]).length-3} more services</small>}</td><td>{new Date(a.created_at).toLocaleString('en-ZA')}</td><td><select value={a.status} onChange={e=>changeBusinessSupportStatus(a.id,e.target.value)}><option value="new">New enquiry</option><option value="contacted">Contacted</option><option value="consultation_booked">Consultation booked</option><option value="in_development">In development</option><option value="awaiting_external_decision">Awaiting external decision</option><option value="approved">Approved</option><option value="established">Established</option><option value="closed">Closed</option></select></td><td><details className="business-review-details"><summary>View full form</summary><div className="business-review-content"><h4>Services requested</h4><p>{(a.support_needs||[]).join(' · ')||'Not supplied'}</p>{Object.entries(a.details||{}).filter(([key])=>!['support_needs','privacy_consent','approval_acknowledgement','website_url'].includes(key)).map(([key,value])=><div className="business-review-row" key={key}><strong>{key.replaceAll('_',' ')}</strong><span>{Array.isArray(value)?value.join(' · '):value==null||value===''?'Not supplied':String(value).replaceAll('_',' ')}</span></div>)}{a.reviewer_notes&&<p><strong>Internal notes:</strong> {a.reviewer_notes}</p>}</div></details></td></tr>)}</tbody></table>{!businessSupportApps.length&&<p className="table-empty">No business-support applications have been received.</p>}</div><button className="btn btn-outline-dark admin-refresh" onClick={load}>Refresh business-support applications <ArrowRight size={15}/></button></>}
-    {tab==='fees'&&<><div className="eyebrow dark">APPLICATION FEE MANAGEMENT</div><h2>Invoices and payment records</h2><p className="admin-intro">The compulsory programme application fee is R250 per application. Registration fees and tuition fees are separate charges. Record a payment only after the funds have cleared in the Centre's account.</p><div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Application reference</th><th>Invoice</th><th>Description</th><th>Amount</th><th>Paid</th><th>Status</th><th>Action</th></tr></thead><tbody>{invoices.map(inv=><tr key={inv.id}><td>{inv.applicant_name||inv.student_name||'Applicant account not linked'}<small>{inv.email||''}</small></td><td>{inv.application_reference||'—'}</td><td>{inv.invoice_number}</td><td>{inv.description}</td><td>{money(inv.amount)}</td><td>{money(inv.paid_amount||0)}</td><td><span className="status-pill">{inv.status}</span></td><td><button className="small-action" disabled={inv.status==='paid'||inv.status==='cancelled'} onClick={()=>setPaymentForm({invoice_id:inv.id,invoice_number:inv.invoice_number,amount:String(Math.max(0,Number(inv.amount)-Number(inv.paid_amount||0)).toFixed(2)),method:'EFT',provider_reference:''})}>Record payment</button></td></tr>)}</tbody></table>{!invoices.length&&<p className="table-empty">No invoices have been issued.</p>}</div>{paymentForm&&<form className="form-card admin-form" onSubmit={recordPayment}><h3>Record payment · {paymentForm.invoice_number}</h3><div className="form-grid"><label className="field">Amount received (R) *<input type="number" min="0.01" step="0.01" value={paymentForm.amount} onChange={e=>setPaymentForm({...paymentForm,amount:e.target.value})} required/></label><label className="field">Payment method *<select value={paymentForm.method} onChange={e=>setPaymentForm({...paymentForm,method:e.target.value})}><option value="EFT">EFT</option><option value="Cash">Cash</option><option value="Card">Card</option><option value="Other">Other</option></select></label><label className="field full">Bank / receipt reference (optional)<input value={paymentForm.provider_reference} onChange={e=>setPaymentForm({...paymentForm,provider_reference:e.target.value})}/></label></div><p className="form-privacy">Check the bank statement or official receipt before recording a payment. This action updates the invoice and, when the R250 application fee is fully paid, releases the linked application to the admissions review queue.</p><div className="form-actions"><button className="btn btn-navy" disabled={loading}>{loading?'Saving…':'Confirm payment received'} <CheckCircle2 size={15}/></button><button type="button" className="btn btn-outline-dark" onClick={()=>setPaymentForm(null)}>Cancel</button></div></form>}</>}
-    {tab==='bursaries'&&<><div className="eyebrow dark">FUNDING MANAGEMENT</div><h2>Bursaries and scholarships</h2><p className="admin-intro">Add funding opportunities only after checking the funder, official application route, eligibility and closing date. New entries start as drafts and are not visible to learners until published.</p><form className="form-card admin-form" onSubmit={createBursary}><h3>New bursary / scholarship draft</h3>
-      <div className="form-grid">
-        <label className="field full">Opportunity title *<input required value={bursaryForm.title} onChange={e=>setBursaryForm({...bursaryForm,title:e.target.value})}/></label>
-        <label className="field">Funding provider *<input required value={bursaryForm.provider_name} onChange={e=>setBursaryForm({...bursaryForm,provider_name:e.target.value})}/></label>
-        <label className="field">Provider website<input type="url" value={bursaryForm.provider_website} onChange={e=>setBursaryForm({...bursaryForm,provider_website:e.target.value})}/></label>
-        <label className="field">Provider contact email<input type="email" value={bursaryForm.provider_email} onChange={e=>setBursaryForm({...bursaryForm,provider_email:e.target.value})}/></label>
-        <label className="field">Provider contact phone<input value={bursaryForm.provider_phone} onChange={e=>setBursaryForm({...bursaryForm,provider_phone:e.target.value})}/></label>
-        <label className="field full">Official application / opportunity URL<input type="url" value={bursaryForm.external_url} onChange={e=>setBursaryForm({...bursaryForm,external_url:e.target.value})}/></label>
-        <label className="field full">Description *<textarea required minLength="20" rows="3" value={bursaryForm.description} onChange={e=>setBursaryForm({...bursaryForm,description:e.target.value})}/></label>
-        <label className="field">Opening date<input type="date" value={bursaryForm.opens_at} onChange={e=>setBursaryForm({...bursaryForm,opens_at:e.target.value})}/></label>
-        <label className="field">Closing date<input type="date" value={bursaryForm.closes_at} onChange={e=>setBursaryForm({...bursaryForm,closes_at:e.target.value})}/></label>
-        <label className="field">Funding value / coverage<input value={bursaryForm.funding_value} onChange={e=>setBursaryForm({...bursaryForm,funding_value:e.target.value})}/></label>
-        <label className="field">Applicable provinces<input value={bursaryForm.province} onChange={e=>setBursaryForm({...bursaryForm,province:e.target.value})} placeholder="Eastern Cape, Gauteng"/></label>
-        <label className="field full">Eligibility criteria (one per line)<textarea rows="3" value={bursaryForm.eligibility} onChange={e=>setBursaryForm({...bursaryForm,eligibility:e.target.value})}/></label>
-        <label className="field">Supported fields (one per line)<textarea rows="3" value={bursaryForm.supported_fields} onChange={e=>setBursaryForm({...bursaryForm,supported_fields:e.target.value})}/></label>
-        <label className="field">Study levels (one per line)<textarea rows="3" value={bursaryForm.study_level} onChange={e=>setBursaryForm({...bursaryForm,study_level:e.target.value})}/></label>
-        <label className="field">What the funding covers (one per line)<textarea rows="3" value={bursaryForm.coverage} onChange={e=>setBursaryForm({...bursaryForm,coverage:e.target.value})}/></label>
-        <label className="field full">Application instructions<textarea rows="3" value={bursaryForm.application_instructions} onChange={e=>setBursaryForm({...bursaryForm,application_instructions:e.target.value})}/></label>
-      </div><button className="btn btn-navy" disabled={loading}>{loading?'Saving…':'Save as draft'} <ArrowRight size={16}/></button></form><DashPanel title="Published and draft opportunities"><div className="table-wrap"><table><thead><tr><th>Opportunity</th><th>Provider</th><th>Closing date</th><th>Status</th><th>Action</th></tr></thead><tbody>{bursaryRecords.map(b=><tr key={b.id}><td>{b.title}</td><td>{b.provider_name||'Not recorded'}</td><td>{b.closes_at||'Not recorded'}</td><td><span className="status-pill">{b.status}</span></td><td>{b.status==='draft'?<button className="small-action" onClick={()=>publishBursary(b.id)}>Publish</button>:<span>—</span>}</td></tr>)}</tbody></table>{!bursaryRecords.length&&<p className="table-empty">No bursary opportunities have been entered.</p>}</div></DashPanel><DashPanel title="Learner bursary applications"><Rows rows={bursaryApps.map(x=>({title:x.student_name+' · '+x.bursary_title,sub:x.reference+' · '+x.status}))} empty="No bursary applications received."/></DashPanel></>}
-    {tab==='courses'&&<><div className="eyebrow dark">PROGRAMME CATALOGUE</div><h2>Training programme management</h2><p className="admin-intro">Review the 40 initial programme outlines, their delivery information and accreditation disclosures. Edit or publish only programmes approved for intake.</p><div className="table-wrap"><table><thead><tr><th>Code</th><th>Programme</th><th>Division</th><th>Duration</th><th>Accreditation status</th></tr></thead><tbody>{adminCourses.map(c=><tr key={c.id}><td>{c.code}</td><td>{c.title}</td><td>{c.category}</td><td>{c.duration||'To be confirmed'}</td><td>{c.accreditation_status||'Not yet confirmed'}</td></tr>)}</tbody></table></div></>}
-    {tab==='people'&&<><div className="eyebrow dark">PEOPLE & ACCESS CONTROL</div><h2>Students, staff and role management</h2><p className="admin-intro">Assign roles only after confirming the person's identity and institutional responsibilities. Never assign administrator access for routine learner support.</p><div className="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Current role</th><th>Change role</th><th>Status</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td>{u.full_name}</td><td>{u.email}</td><td>{u.phone||'—'}</td><td>{u.role}</td><td><select value={u.role} onChange={e=>changeRole(u.id,e.target.value)}><option value="student">Student</option><option value="facilitator">Facilitator</option><option value="assessor">Assessor</option><option value="finance">Finance</option><option value="employer">Employer</option><option value="administrator">Administrator</option></select></td><td>{u.is_active?'Active':'Inactive'}</td></tr>)}</tbody></table>{!users.length&&<p className="table-empty">No learner or staff accounts have been registered.</p>}</div></>}
-  </div></div>;
-}
-function Stat({label,value}){return <div className="stat-card"><span>{label}</span><strong>{value}</strong></div>;}
-function DashPanel({title,children}){return <section className="dash-panel"><h3>{title}</h3>{children}</section>;}
-function Rows({rows,empty}){return rows.length?<div className="data-rows">{rows.map((r,i)=><div className="data-row" key={i}><span>{r.title}</span><small>{r.sub}</small></div>)}</div>:<p className="empty-copy">{empty}</p>;}
 export default App;
