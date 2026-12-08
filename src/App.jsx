@@ -21,7 +21,7 @@ const sectors = [
   { title: 'Agriculture & Poultry Farming', category: 'Agriculture', image: '/images/litholi-training-gallery.webp', position: '100% 50%', alt: 'Learners developing practical agricultural and crop-production skills.' },
   { title: 'Sewing, Clothing & Embroidery', category: 'Textiles and Creative Skills', image: '/images/litholi-training-gallery.webp', position: '0% 100%', alt: 'Learners developing sewing and textile production skills.' },
   { title: 'Computer & Digital Skills', category: 'Digital Skills', image: '/images/litholi-training-gallery.webp', position: '50% 100%', alt: 'Learners developing computer and digital skills in a training room.' },
-  { title: 'Security Services & Guarding Awareness', category: 'Safety and Compliance', image: '/images/safety-training.svg', position: 'center', backgroundSize: '100% 100%', alt: 'Illustrated Litholi occupational safety and emergency-preparedness training scene for security-sector learners.' }
+  { title: 'Security Services & Guarding Awareness', category: 'Safety and Compliance', image: '/images/security-services-training.webp', position: 'center', backgroundSize: 'cover', alt: 'Security staff practising visitor registration and access-control procedures at a training facility.' }
 ];
 const fallbackCourses = [
 ['Computer Practice Fundamentals','Digital Skills','Computer hardware, operating systems, typing, file management and internet safety.'],
