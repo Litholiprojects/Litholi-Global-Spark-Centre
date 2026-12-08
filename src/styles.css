@@ -76,3 +76,16 @@
 .partner-card p{font-size:11px;line-height:1.65;color:#69768a;margin:0}
 .partner-disclaimer{margin:18px 0 0;color:#7b8797;font-size:10px;line-height:1.7}
 @media(max-width:680px){.accreditation-section{padding:52px 0}.accreditation-layout{grid-template-columns:1fr;gap:15px}.partners-section{padding:54px 0}.partners-grid{grid-template-columns:1fr}.partners-section .section-heading h2{font-size:32px}}
+
+.auth-aside-points{display:grid;gap:11px;margin-top:30px;color:#d8c99f;font-size:10px;letter-spacing:.7px}
+.auth-aside-points span{border-top:1px solid #ffffff25;padding-top:10px}
+.learner-registration-form{max-height:none}
+.form-intro{font-size:11px;line-height:1.7;color:#6e7a8b;margin:-10px 0 20px}
+.form-section-title{font:800 11px Manrope;text-transform:uppercase;letter-spacing:1.3px;color:#957341;border-bottom:1px solid #e7e9ec;padding:12px 0 9px;margin:22px 0 17px}
+.learner-registration-form .form-grid{gap:11px 14px}
+.learner-registration-form .field{margin-bottom:10px}
+.field.funding-check{display:flex;flex-direction:row;align-items:center;gap:10px;border:1px solid #e3e6ea;padding:12px;grid-column:1/-1}
+.field.funding-check input,.consent-check input{width:17px;height:17px;accent-color:#0b2852;flex:0 0 auto}
+.consent-check{display:flex;align-items:flex-start;gap:11px;padding:14px;background:#f6f4ef;border:1px solid #e4dfd4;color:#49576c;font-size:10px;line-height:1.7}
+.consent-check input{margin-top:2px}
+.illustration-disclaimer{font-size:10px;color:#7b8796;margin:16px 0 0;line-height:1.65}
