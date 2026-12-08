@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" role="img" aria-labelledby="t d">
+<title id="t">Laboratory and Quality Control Practice</title><desc id="d">Illustration of Black South African adult learners in navy Litholi-branded training overalls undertaking laboratory and quality control practice training in a clean, visible workshop.</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f7f9fb"/><stop offset="1" stop-color="#dfe6ed"/></linearGradient>
+ <linearGradient id="navy" x2="0" y2="1"><stop stop-color="#173866"/><stop offset="1" stop-color="#071a3a"/></linearGradient>
+ <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#f7fafc"/><stop offset=".5" stop-color="#aebdca"/><stop offset="1" stop-color="#6c7b8a"/></linearGradient>
+</defs>
+<rect width="1400" height="900" fill="url(#bg)"/>
+<path d="M0 650H1400V900H0z" fill="#d6dee6"/>
+<path d="M0 150H1400" stroke="#c7d1db" stroke-width="5"/>
+<g opacity=".7" fill="#fff" stroke="#aebdca" stroke-width="7"><rect x="70" y="70" width="250" height="165" rx="7"/><rect x="355" y="70" width="250" height="165" rx="7"/><rect x="640" y="70" width="250" height="165" rx="7"/></g>
+<rect x="0" y="0" width="1400" height="52" fill="#071a3a"/>
+<text x="55" y="35" fill="#f4e7c6" font-family="Arial,sans-serif" font-weight="700" font-size="21" letter-spacing="4">LITHOLI GLOBAL SPARK CENTRE  /  LABORATORY AND QUALITY CONTROL PRACTICE</text>
+
+<rect x="60" y="590" width="1270" height="35" rx="7" fill="#62788c"/><rect x="100" y="625" width="25" height="160" fill="#687d91"/><rect x="1250" y="625" width="25" height="160" fill="#687d91"/>
+<g stroke="#66859a" stroke-width="8" fill="#d9f0f3"><path d="M230 360h55v120l55 105H175l55-105z"/><path d="M500 340h55v110l55 135H445l55-135z"/><path d="M790 365h50v110l48 110H742l48-110z"/></g>
+<g fill="#4ba1c0"><path d="M200 540h115l-18-33h-78z"/><path d="M470 550h115l-18-45h-78z"/><path d="M770 540h90l-15-35h-60z"/></g>
+<g fill="#fff" stroke="#8a9ba9" stroke-width="7"><rect x="970" y="350" width="270" height="215" rx="8"/><path d="M1000 400h210M1000 445h210M1000 490h210" stroke="#a7b6c4" stroke-width="6"/></g>
+<g transform="translate(340 390) scale(1.1)">
+ <ellipse cx="58" cy="244" rx="60" ry="12" fill="#7c8996" opacity=".3"/>
+ <path d="M25 164l-13 70h34l17-51 18 51h35l-18-83z" fill="#071a3a"/>
+ <path d="M31 57q27-24 57 0l24 111q-53 23-110 0z" fill="url(#navy)" stroke="#c6a66b" stroke-width="3"/>
+ <path d="M32 75l-26 71 18 10 31-54M105 75l25 70-17 11-30-55" fill="#0d2b55" stroke="#c6a66b" stroke-width="4" stroke-linejoin="round"/>
+ <circle cx="58" cy="27" r="29" fill="#86553b"/>
+ <path d="M29 23q3-37 35-34 29 4 28 35l-8-11-14-9-25 8z" fill="#171719"/>
+ <path d="M46 47q13 10 26 0" fill="none" stroke="#462c23" stroke-width="3" stroke-linecap="round"/>
+ <path d="M38 83l20 18 20-18" fill="none" stroke="#e4edf5" stroke-width="4"/>
+ <path d="M75 80l18 0-2 25-18 0z" fill="#f6f2e9" stroke="#d0b47d" stroke-width="2"/>
+ <path d="M84 83l4 7-4 7-4-7z" fill="#071a3a"/>
+ <path d="M38 166h38v8H38z" fill="#d8b96d"/>
+ <rect x="18" y="234" width="39" height="10" rx="4" fill="#071a3a"/><rect x="80" y="234" width="39" height="10" rx="4" fill="#071a3a"/>
+ 
+</g><g transform="translate(670 390) scale(1.05)">
+ <ellipse cx="58" cy="244" rx="60" ry="12" fill="#7c8996" opacity=".3"/>
+ <path d="M25 164l-13 70h34l17-51 18 51h35l-18-83z" fill="#071a3a"/>
+ <path d="M31 57q27-24 57 0l24 111q-53 23-110 0z" fill="url(#navy)" stroke="#c6a66b" stroke-width="3"/>
+ <path d="M32 75l-26 71 18 10 31-54M105 75l25 70-17 11-30-55" fill="#0d2b55" stroke="#c6a66b" stroke-width="4" stroke-linejoin="round"/>
+ <circle cx="58" cy="27" r="29" fill="#86553b"/>
+ <path d="M29 23q3-37 35-34 29 4 28 35l-8-11-14-9-25 8z" fill="#171719"/>
+ <path d="M46 47q13 10 26 0" fill="none" stroke="#462c23" stroke-width="3" stroke-linecap="round"/>
+ <path d="M38 83l20 18 20-18" fill="none" stroke="#e4edf5" stroke-width="4"/>
+ <path d="M75 80l18 0-2 25-18 0z" fill="#f6f2e9" stroke="#d0b47d" stroke-width="2"/>
+ <path d="M84 83l4 7-4 7-4-7z" fill="#071a3a"/>
+ <path d="M38 166h38v8H38z" fill="#d8b96d"/>
+ <rect x="18" y="234" width="39" height="10" rx="4" fill="#071a3a"/><rect x="80" y="234" width="39" height="10" rx="4" fill="#071a3a"/>
+ 
+</g><g transform="translate(1090 390) scale(1.05)">
+ <ellipse cx="58" cy="244" rx="60" ry="12" fill="#7c8996" opacity=".3"/>
+ <path d="M25 164l-13 70h34l17-51 18 51h35l-18-83z" fill="#071a3a"/>
+ <path d="M31 57q27-24 57 0l24 111q-53 23-110 0z" fill="url(#navy)" stroke="#c6a66b" stroke-width="3"/>
+ <path d="M32 75l-26 71 18 10 31-54M105 75l25 70-17 11-30-55" fill="#0d2b55" stroke="#c6a66b" stroke-width="4" stroke-linejoin="round"/>
+ <circle cx="58" cy="27" r="29" fill="#86553b"/>
+ <path d="M29 23q3-37 35-34 29 4 28 35l-8-11-14-9-25 8z" fill="#171719"/>
+ <path d="M46 47q13 10 26 0" fill="none" stroke="#462c23" stroke-width="3" stroke-linecap="round"/>
+ <path d="M38 83l20 18 20-18" fill="none" stroke="#e4edf5" stroke-width="4"/>
+ <path d="M75 80l18 0-2 25-18 0z" fill="#f6f2e9" stroke="#d0b47d" stroke-width="2"/>
+ <path d="M84 83l4 7-4 7-4-7z" fill="#071a3a"/>
+ <path d="M38 166h38v8H38z" fill="#d8b96d"/>
+ <rect x="18" y="234" width="39" height="10" rx="4" fill="#071a3a"/><rect x="80" y="234" width="39" height="10" rx="4" fill="#071a3a"/>
+ 
+</g>
+<g fill="#071a3a"><text x="1100" y="320" font-family="Arial" font-size="24" text-anchor="middle">QUALITY CONTROL</text></g>
+
+<g opacity=".95"><rect x="65" y="820" width="1270" height="5" fill="#b48c4c"/><text x="70" y="865" fill="#233b5e" font-family="Arial,sans-serif" font-size="18" letter-spacing="2">SKILLS  •  INNOVATION  •  OPPORTUNITY</text></g>
+</svg>
