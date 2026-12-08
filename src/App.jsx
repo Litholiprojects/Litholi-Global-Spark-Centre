@@ -333,10 +333,12 @@ function PartnersSection(){
     {name:'Transcend', logo:'https://www.transcend.co.za/hs-fs/hubfs/Icons/Transcend%20Logo%20Web%20%28RGB%29.png?height=777&name=Transcend+Logo+Web+%28RGB%29.png&width=2350', href:'https://www.transcend.co.za/', alt:'Transcend official corporate logo'},
     {name:'Makwande Careers', logo:'/images/makwande-careers-from-team-photo.webp', href:'https://www.makwandecareer.co.za/', alt:'Makwande Careers logo from the supplied Makwande team photograph'},
     {name:'Makwande Chemicals', logo:'/images/makwande-chemicals-from-team-photo.webp', href:null, alt:'Makwande Chemicals logo from the supplied Makwande team photograph'},
-    {name:'Chemin', logo:'/images/chemin-official-logo.webp', href:'https://www.chemin.co.za/', alt:'Official Chemin logo — South African Chemical Technology Incubator'}
+    {name:'Chemin', logo:'/images/chemin-official-logo.webp', href:'https://www.chemin.co.za/', alt:'Official Chemin logo — South African Chemical Technology Incubator'},
+    {name:'ECDC', logo:'https://cisp.cachefly.net/assets/articles/images/resized/0001170898_resized_slide1.jpeg', href:'https://www.ecdc.co.za/', alt:'Eastern Cape Development Corporation official corporate emblem'},
+    {name:'Eastern Cape Department of Education', logo:'https://www.ecdoe.gov.za/assets/img/logos/growth-logo.png', href:'https://www.ecdoe.gov.za/', alt:'Eastern Cape Department of Education official Building Blocks for Growth logo'}
   ];
   return <section className="partners-section" id="partners"><div className="container">
-    <div className="partner-strip-heading"><strong>OUR STRATEGIC PARTNERS</strong><span>COLLABORATION IN PROGRESS</span></div>
+    <div className="partner-strip-heading"><strong>OUR PARTNERS &amp; INSTITUTIONAL STAKEHOLDERS</strong><span>BUILDING SKILLS &amp; OPPORTUNITY</span></div>
     <div className="partner-logo-strip">{partners.map((partner)=><div className="partner-logo-item" key={partner.name}>
       {partner.href?<a href={partner.href} target="_blank" rel="noopener noreferrer" aria-label={partner.name}>{partner.logo?<img src={partner.logo} alt={partner.alt} loading="lazy" decoding="async"/>:<span className="partner-wordmark">{partner.name}</span>}</a>:<>{partner.logo?<img src={partner.logo} alt={partner.alt} loading="lazy" decoding="async"/>:<span className="partner-wordmark">{partner.name}</span>}</>}
     </div>)}</div>
