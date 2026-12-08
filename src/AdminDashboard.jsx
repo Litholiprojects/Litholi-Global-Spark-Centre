@@ -29,7 +29,7 @@ const roleTabs = {
   administrator: [
     ['overview','Overview',LayoutDashboard],['admissions','Admissions',FileText],['learners','Learners',GraduationCap],
     ['enrolments','Enrolments',BookOpen],['attendance','Attendance',CalendarDays],['assessments','Assessments',ClipboardCheck],
-    ['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],
+    ['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity],
     ['business-support','Business support',Building2],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],
     ['careers','Jobs & applications',BriefcaseBusiness],['employers','Employers',Building2],
     ['communications','Communications',Megaphone],['people','Users & access',Users],['audit','Audit trail',Activity]
@@ -37,11 +37,11 @@ const roleTabs = {
   facilitator: [
     ['overview','Overview',LayoutDashboard],['admissions','Admissions',FileText],['learners','Learners',GraduationCap],
     ['enrolments','Enrolments',BookOpen],['attendance','Attendance',CalendarDays],['assessments','Assessments',ClipboardCheck],
-    ['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['business-support','Business support',Building2]
+    ['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity],['business-support','Business support',Building2]
   ],
   assessor: [
     ['overview','Overview',LayoutDashboard],['learners','Learners',GraduationCap],
-    ['assessments','Assessments',ClipboardCheck],['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen]
+    ['assessments','Assessments',ClipboardCheck],['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity]
   ],
   finance: [
     ['overview','Overview',LayoutDashboard],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],['learners','Learners',GraduationCap]
@@ -115,7 +115,7 @@ export function EmployerDashboard({ token, onNotice }) {
 }
 
 export default function AdminDashboard({data,token,onNotice,role}) {
-  const isAdmin=role==='administrator', isFacilitator=role==='facilitator', isAssessor=role==='assessor';
+  const isAdmin=role==='administrator', isFacilitator=role==='facilitator', isAssessor=role==='assessor', isFinance=role==='finance';
   const tabs=roleTabs[role]||roleTabs.administrator;
   const [tab,setTab]=useState('overview');
   const [search,setSearch]=useState('');
@@ -132,6 +132,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const [certificates,setCertificates]=useState([]);
   const [courses,setCourses]=useState([]);
   const [modules,setModules]=useState([]);
+  const [learningProgress,setLearningProgress]=useState([]);
   const [invoices,setInvoices]=useState([]);
   const [bursaries,setBursaries]=useState([]);
   const [bursaryApps,setBursaryApps]=useState([]);
@@ -171,6 +172,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
       get('/api/admin/certificates',setCertificates,'certificates'),
       get('/api/admin/courses',setCourses,'courses'),
       get('/api/admin/modules',setModules,'modules'),
+      get('/api/admin/module-progress',setLearningProgress,'progress'),
       get('/api/admin/invoices',setInvoices,'invoices'),
       get('/api/admin/bursaries',setBursaries,'bursaries'),
       get('/api/admin/bursary-applications',setBursaryApps,'applications'),
@@ -253,13 +255,13 @@ export default function AdminDashboard({data,token,onNotice,role}) {
 
       {tab==='admissions'&&<section><SectionHeading eyebrow="APPLICANT MANAGEMENT" title="Admissions applications" note="Review each application, check its R250 application-fee status and keep the applicant's CV linked to the reference."/>
         <Table headers={['Applicant','Programme','Reference','CV / résumé','Application fee','Status','Review']} empty={!filteredAdmissions.length?'No matching admission applications.':null}>
-          {filteredAdmissions.map(a=><tr key={a.id}><td><strong>{a.applicant_name}</strong><small>{a.email} · {a.phone}</small></td><td>{a.course_title||'Not selected'}</td><td>{a.reference}</td><td>{a.cv_document_id?<button className="admin-link" onClick={()=>downloadFile('/api/admin/admissions/'+a.id+'/cv',a.cv_filename)}><ArrowDownToLine size={13}/> {a.cv_filename}</button>:<span className="muted">Not provided</span>}</td><td><Status value={a.application_fee_status||'not invoiced'}/><small>{a.application_fee_amount!=null?money(a.application_fee_amount):'—'} {a.application_fee_invoice||''}</small></td><td><Status value={a.status}/></td><td><select value={a.status} onChange={e=>changeAdmission(a.id,e.target.value)}><option value="received">Received</option><option value="under_review">Under review</option><option value="shortlisted">Shortlisted</option><option value="accepted">Accepted</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option><option value="enrolled">Enrolled</option></select></td></tr>)}
+          {filteredAdmissions.map(a=><tr key={a.id}><td><strong>{a.applicant_name}</strong><small>{a.email} · {a.phone}</small><details className="admin-record-details"><summary>Applicant details</summary><div><p><strong>Education:</strong> {a.education_level||'—'}</p><p><strong>Date of birth:</strong> {dateLabel(a.date_of_birth)}</p><p><strong>Location:</strong> {[a.municipality,a.province].filter(Boolean).join(', ')||'—'}</p><p><strong>Address:</strong> {a.address||'—'}</p><p><strong>Employment:</strong> {a.employment_status||'—'}</p><p><strong>Emergency contact:</strong> {a.emergency_contact_name||'—'} · {a.emergency_contact_phone||'—'}</p><p><strong>Previous training:</strong> {a.previous_training||'—'}</p><p><strong>Motivation:</strong> {a.message||'—'}</p></div></details></td><td>{a.course_title||'Not selected'}</td><td>{a.reference}</td><td>{a.cv_document_id?<button className="admin-link" onClick={()=>downloadFile('/api/admin/admissions/'+a.id+'/cv',a.cv_filename)}><ArrowDownToLine size={13}/> {a.cv_filename}</button>:<span className="muted">Not provided</span>}</td><td><Status value={a.application_fee_status||'not invoiced'}/><small>{a.application_fee_amount!=null?money(a.application_fee_amount):'—'} {a.application_fee_invoice||''}</small></td><td><Status value={a.status}/></td><td><select value={a.status} onChange={e=>changeAdmission(a.id,e.target.value)}><option value="received">Received</option><option value="under_review">Under review</option><option value="shortlisted">Shortlisted</option><option value="accepted">Accepted</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option><option value="enrolled">Enrolled</option></select></td></tr>)}
         </Table>
       </section>}
 
       {tab==='learners'&&<section><SectionHeading eyebrow="LEARNER RECORDS" title="Learner registry" note="Central record of learner contact details, student numbers, education profiles and active enrolments."/>
         <Table headers={['Learner','Student number','Location','Qualification','Enrolments','Account']} empty={!filteredStudents.length?'No learner accounts have been registered.':null}>
-          {filteredStudents.map(s=><tr key={s.id}><td><strong>{s.full_name}</strong><small>{s.email} · {s.phone||'No phone recorded'}</small></td><td>{s.student_number||'Not assigned'}</td><td>{[s.municipality,s.province].filter(Boolean).join(', ')||'Not supplied'}</td><td>{s.highest_qualification||'Not supplied'}</td><td>{s.active_enrolments||0} active</td><td><Status value={s.is_active?'active':'inactive'}/></td></tr>)}
+          {filteredStudents.map(s=><tr key={s.id}><td><strong>{s.full_name}</strong><small>{s.email} · {s.phone||'No phone recorded'}</small>{!isFinance&&<details className="admin-record-details"><summary>Profile details</summary><div><p><strong>Date of birth:</strong> {dateLabel(s.date_of_birth)}</p><p><strong>ID / passport:</strong> {s.id_number||'—'}</p><p><strong>Gender:</strong> {s.gender||'—'}</p><p><strong>Nationality:</strong> {s.nationality||'—'}</p><p><strong>Address:</strong> {s.address||'—'}</p><p><strong>Emergency contact:</strong> {s.emergency_contact_name||'—'} · {s.emergency_contact_phone||'—'}</p><p><strong>Previous training:</strong> {s.previous_training||'—'}</p><p><strong>Learning support:</strong> {s.support_needs||'—'}</p></div></details>}</td><td>{s.student_number||'Not assigned'}</td><td>{[s.municipality,s.province].filter(Boolean).join(', ')||'Not supplied'}</td><td>{s.highest_qualification||'Not supplied'}</td><td>{s.active_enrolments||0} active</td><td><Status value={s.is_active?'active':'inactive'}/></td></tr>)}
         </Table>
       </section>}
 
@@ -349,6 +351,12 @@ export default function AdminDashboard({data,token,onNotice,role}) {
         </form></div>}
         <Table headers={['Programme','Sequence','Module','Description','Resource']} empty={!modules.length?'No learning modules added yet.':null}>
           {modules.map(m=><tr key={m.id}><td>{m.course_title}</td><td>{m.sequence_no}</td><td><strong>{m.title}</strong></td><td>{m.description||'—'}</td><td>{m.learning_material_url?<a className="admin-link" href={m.learning_material_url} target="_blank" rel="noreferrer">Open resource <ArrowRight size={13}/></a>:'Not linked'}</td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='progress'&&<section><SectionHeading eyebrow="LEARNING DELIVERY" title="Learner module progress" note="Track module completion against each learner and programme. Progress entries are created by the learner learning workflow."/>
+        <Table headers={['Learner','Student number','Programme','Module','Status','Completed']} empty={!learningProgress.length?'No module progress has been recorded.':null}>
+          {learningProgress.filter(p=>[p.student_name,p.student_number,p.course_title,p.module_title,p.status].some(v=>String(v||'').toLowerCase().includes(search.toLowerCase()))).map(p=><tr key={p.id}><td><strong>{p.student_name}</strong><small>{p.student_email}</small></td><td>{p.student_number||'—'}</td><td>{p.course_title}</td><td>{p.sequence_no}. {p.module_title}</td><td><Status value={p.status}/></td><td>{dateTime(p.completed_at)}</td></tr>)}
         </Table>
       </section>}
 
