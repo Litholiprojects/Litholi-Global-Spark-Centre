@@ -536,3 +536,43 @@ p{font-size:inherit}
 .footer-bottom{align-items:flex-start;flex-direction:column;gap:7px;font-size:10px}
 }
 @media(max-width:390px){.footer-book-feature{grid-template-columns:90px minmax(0,1fr);gap:10px}.footer-book-visual{height:140px}.footer-book-copy h2{font-size:17px}.footer-book-actions{align-items:flex-start;flex-direction:column}}
+
+
+/* Adult and rural enterprise development section */
+.business-support-section{padding:76px 0;background:#f5f6f8;border-top:1px solid #e4e8ee;border-bottom:1px solid #e4e8ee}
+.business-support-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:42px;align-items:end;margin-bottom:25px}
+.business-support-head h2{margin:12px 0 0;color:#091e42;font:800 clamp(30px,4vw,46px)/1.12 Manrope,sans-serif;letter-spacing:-1.5px}
+.business-support-head h2 em{font-family:Georgia,serif;font-weight:500;color:#a78227}
+.business-support-head>p{max-width:620px;margin:0;color:#536278;font-size:15px;line-height:1.85}
+.business-support-audience{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+.business-support-audience span{padding:7px 11px;border:1px solid #dce2e9;background:#fff;color:#34445b;border-radius:3px;font:700 10px Manrope,sans-serif;letter-spacing:.25px}
+.business-support-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.business-support-card{min-width:0;min-height:215px;padding:22px 19px;background:#fff;border:1px solid #e0e5eb;border-top:3px solid #c6a66b;border-radius:5px;box-shadow:0 8px 22px rgba(7,26,58,.035)}
+.business-support-number{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:#091e42;color:#e5d2ac;font:800 11px Manrope,sans-serif;border-radius:50%}
+.business-support-card h3{margin:18px 0 9px;color:#10284d;font:800 16px/1.4 Manrope,sans-serif}
+.business-support-card p{margin:0;color:#5b687b;font-size:12px;line-height:1.75}
+.business-support-bottom{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-top:20px;padding:22px;background:#091e42;border-radius:5px}
+.business-support-approval{display:flex;align-items:flex-start;gap:13px;max-width:790px;color:#e2c48d}
+.business-support-approval svg{flex:0 0 auto;margin-top:2px}
+.business-support-approval strong{display:block;color:#fff;font:800 14px Manrope,sans-serif;margin-bottom:5px}
+.business-support-approval p{margin:0;color:#d0d9e5;font-size:12px;line-height:1.75}
+.business-support-cta{display:inline-flex;flex:0 0 auto;align-items:center;gap:9px;padding:13px 16px;background:#c6a66b;color:#101e35;text-decoration:none;border-radius:3px;font:800 11px Manrope,sans-serif;white-space:nowrap;transition:transform .2s,background .2s}
+.business-support-cta:hover{transform:translateY(-1px);background:#dec28f}
+.business-support-disclaimer{margin:14px 0 0;color:#788496;font-size:10px;line-height:1.65}
+@media(max-width:1050px){
+  .business-support-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .business-support-head{gap:26px}
+}
+@media(max-width:680px){
+  .business-support-section{padding:46px 0}
+  .business-support-head{grid-template-columns:1fr;gap:14px}
+  .business-support-head h2{font-size:31px;letter-spacing:-.8px}
+  .business-support-head>p{font-size:14px;line-height:1.75}
+  .business-support-grid{grid-template-columns:1fr;gap:10px}
+  .business-support-card{min-height:0;padding:19px}
+  .business-support-card h3{margin-top:13px;font-size:16px}
+  .business-support-card p{font-size:13px}
+  .business-support-bottom{align-items:stretch;flex-direction:column;gap:17px;padding:17px}
+  .business-support-approval p{font-size:12px}
+  .business-support-cta{justify-content:center;white-space:normal}
+}

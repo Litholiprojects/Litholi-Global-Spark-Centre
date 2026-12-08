@@ -107,6 +107,15 @@ function App() {
   },[courses,category,search]);
 
   const goto=(name)=>{setPage(name);setMobileOpen(false);window.scrollTo({top:0,behavior:'smooth'});};
+  const gotoSection=(id)=>{
+    setMobileOpen(false);
+    if(page!=='home'){
+      setPage('home');
+      window.setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),120);
+    }else{
+      document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+    }
+  };
   const flash=(message)=>{setNotice(message);window.setTimeout(()=>setNotice(''),6000);};
   const logout=()=>{localStorage.removeItem('litholi_token');setToken('');setUser(null);setDashboard(null);setAdminData(null);goto('home');flash('You have signed out.');};
 
@@ -187,6 +196,7 @@ function App() {
           <button onClick={()=>goto('programmes')} className={page==='programmes'?'active':''}>Programmes</button>
           <button onClick={()=>goto('admissions')} className={page==='admissions'?'active':''}>Admissions</button>
           <button onClick={()=>goto('bursaries')} className={page==='bursaries'?'active':''}>Bursaries</button>
+          <button onClick={()=>gotoSection('business-support')}>Business Support</button>
           <button onClick={()=>{document.getElementById('partners')?.scrollIntoView({behavior:'smooth'});setMobileOpen(false);}}>Partners</button>
           <button onClick={()=>goto('about')} className={page==='about'?'active':''}>About Us</button>
           <a className="nav-contact" href="https://wa.me/27774573727" target="_blank" rel="noopener noreferrer">WhatsApp 077 457 3727</a>
@@ -234,6 +244,40 @@ function App() {
             <button className="sector-explore" onClick={()=>{setCategory(sector.category);goto('programmes');}}>Explore programme <ArrowUpRight size={13}/></button>
           </article>)}</div>
           <p className="photo-attribution-note">Practical learning across technical, manufacturing, construction, agriculture, digital and workplace-safety disciplines.</p>
+        </div>
+      </section>
+      <section className="business-support-section" id="business-support">
+        <div className="container">
+          <div className="business-support-head">
+            <div>
+              <div className="eyebrow dark">ADULTS · ENTREPRENEURS · RURAL ENTERPRISE</div>
+              <h2>From business idea to<br/><em>established enterprise.</em></h2>
+            </div>
+            <p>Practical business-development support for adults in rural communities. Whether you are starting from an idea, operating informally or growing an existing small business, the Centre can help you work through the steps needed to formalise and establish your enterprise.</p>
+          </div>
+          <div className="business-support-audience">
+            <span>Start-ups</span><span>Informal traders</span><span>Co-operatives</span><span>Small businesses</span><span>Rural and agricultural enterprises</span>
+          </div>
+          <div className="business-support-grid">
+            {[
+              {number:'01',title:'Business assessment',copy:'Discuss your idea, customers, location, products or services, start-up needs and the practical steps required to move forward.'},
+              {number:'02',title:'Company registration & formalisation',copy:'Get assistance with company registration, business records and an appropriate compliance-readiness checklist for your type of enterprise.'},
+              {number:'03',title:'Business plan & application support',copy:'Prepare a business plan, company profile, basic financial projections, supporting documents and application information for relevant business-support opportunities.'},
+              {number:'04',title:'Establishment after approval',copy:'After the relevant business plan or application has been approved and its successful upload or acceptance is confirmed, receive support to turn the approved plan into an operating business.'}
+            ].map(item=><article className="business-support-card" key={item.number}>
+              <span className="business-support-number">{item.number}</span>
+              <h3>{item.title}</h3>
+              <p>{item.copy}</p>
+            </article>)}
+          </div>
+          <div className="business-support-bottom">
+            <div className="business-support-approval">
+              <FileCheck2 size={25}/>
+              <div><strong>What happens after approval?</strong><p>Support can continue with operational planning, premises and equipment preparation, supplier and customer connections, branding, marketing, record-keeping and launch planning—based on the approved business plan and available resources.</p></div>
+            </div>
+            <a className="business-support-cta" href="https://wa.me/27774573727?text=Hello%20Litholi%20Global%20Spark%20Centre%2C%20I%20would%20like%20assistance%20with%20starting%20or%20developing%20a%20business." target="_blank" rel="noopener noreferrer">Enquire about business support <ArrowUpRight size={17}/></a>
+          </div>
+          <p className="business-support-disclaimer">The Centre can assist with preparation, registration support and business-development administration. Company registrations, licences, regulatory permissions and funding decisions remain subject to the relevant authorities and institutions. Funding or approval is not guaranteed.</p>
         </div>
       </section>
       <section className="bursary-feature">
