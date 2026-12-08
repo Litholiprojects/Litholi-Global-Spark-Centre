@@ -294,7 +294,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
       </section>}
 
       {tab==='assessments'&&<section><SectionHeading eyebrow="ASSESSMENT & MODERATION" title="Assessment register" note="Create course assessments, select a registered cohort and record learner marks and feedback."/>
-        {(!isAssessor||role==='assessor')&&<div className="admin-panel"><h3>Create assessment</h3><form className="admin-form-grid" onSubmit={submitAssessment}>
+        {(isAdmin||isAssessor)&&<div className="admin-panel"><h3>Create assessment</h3><form className="admin-form-grid" onSubmit={submitAssessment}>
           <Field label="Programme *"><select required value={newAssessment.course_id} onChange={e=>setNewAssessment({...newAssessment,course_id:e.target.value})}><option value="">Select programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></Field>
           <Field label="Assessment title *"><input required minLength="3" value={newAssessment.title} onChange={e=>setNewAssessment({...newAssessment,title:e.target.value})}/></Field>
           <Field label="Due date"><input type="date" value={newAssessment.due_date} onChange={e=>setNewAssessment({...newAssessment,due_date:e.target.value})}/></Field>
