@@ -49,8 +49,3 @@ Publish the `dist` directory as a Render Static Site.
 - The organisations in the collaboration section are prospective/intended collaborators, not confirmed sponsors or formal partners unless separately confirmed in writing.
 - Programme accreditation, availability, entry requirements, fees, duration and delivery mode must be confirmed for each intake before enrolment.
 - Learner supporting documents should be collected only through an appropriately secured storage channel. The current form does not accept uploaded files.
-
-
-## Fee disclosure
-
-Each new programme/admissions application carries a compulsory R250 application fee and automatically generates an invoice. The invoice must be recorded as paid before the application can enter the admissions review process. Registration fees and tuition fees are separate charges and are confirmed independently. The current platform records payments manually; no online payment gateway is connected.

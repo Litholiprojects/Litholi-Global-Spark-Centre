@@ -168,7 +168,7 @@
 .partners-section{padding:12px 0 14px;background:#fff}
 .partner-strip-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 12px;width:fit-content;padding:7px 18px;background:#ffd21a;color:#071a3a;border-radius:0 0 10px 10px;font:800 11px Manrope;letter-spacing:.45px}
 .partner-strip-heading span{font-size:9px;letter-spacing:.2px}
-.partner-logo-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:10px;padding:9px 12px;border:1px solid #e1e6eb;border-radius:10px;background:#fff}
+.partner-logo-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:10px;padding:9px 12px;border:1px solid #e1e6eb;border-radius:10px;background:#fff}
 .partner-logo-item{display:flex;align-items:center;justify-content:center;min-width:0;min-height:52px;padding:5px 8px;border-right:1px solid #d8dee7}
 .partner-logo-item:last-child{border-right:0}
 .partner-logo-item>a{display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-decoration:none}
@@ -178,6 +178,7 @@
 .partner-logo-item img[src*="Transcend"]{max-width:150px;max-height:45px}
 .partner-logo-item img[src*="makwande-careers"]{max-width:140px;max-height:48px}
 .partner-logo-item img[src*="makwande-chemicals"]{max-width:125px;max-height:52px}
+.partner-logo-item img[src*="Chemin-logo-footer"]{max-width:145px;max-height:48px}
 .partner-wordmark{display:block;color:#0a274d;text-align:center;font:800 13px/1.15 Manrope;letter-spacing:.2px}
 .partner-disclaimer{margin:9px 0 0;text-align:center;color:#8390a0;font-size:8px;line-height:1.5}
 .sectors-section{padding:15px 0 34px;background:#f7f8fa}
@@ -210,8 +211,8 @@
   .accreditation-strip{grid-template-columns:1fr 1.25fr}
   .authority-tags{grid-column:1/-1;justify-content:center}
   .partner-logo-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .partner-logo-item:nth-child(3){border-right:0}
-  .partner-logo-item:nth-child(4),.partner-logo-item:nth-child(5),.partner-logo-item:nth-child(6){border-top:1px solid #e4e8ee;padding-top:10px}
+  .partner-logo-item:nth-child(3n){border-right:0}
+  .partner-logo-item:nth-child(n+4){border-top:1px solid #e4e8ee;padding-top:10px}
 }
 @media(max-width:680px){
   .nav-links{gap:2px}

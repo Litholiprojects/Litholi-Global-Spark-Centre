@@ -332,7 +332,8 @@ function PartnersSection(){
     {name:'Training Force', logo:'https://www.clindz-careers.co.za/wp-content/uploads/2024/04/Training-force.jpg', href:'https://trainingforce.co.za/', alt:'Training Force logo'},
     {name:'Transcend', logo:'https://www.transcend.co.za/hs-fs/hubfs/Icons/Transcend%20Logo%20Web%20%28RGB%29.png?height=777&name=Transcend+Logo+Web+%28RGB%29.png&width=2350', href:'https://www.transcend.co.za/', alt:'Transcend official corporate logo'},
     {name:'Makwande Careers', logo:'/images/makwande-careers-from-team-photo.webp', href:'https://www.makwandecareer.co.za/', alt:'Makwande Careers logo from the supplied Makwande team photograph'},
-    {name:'Makwande Chemicals', logo:'/images/makwande-chemicals-from-team-photo.webp', href:null, alt:'Makwande Chemicals logo from the supplied Makwande team photograph'}
+    {name:'Makwande Chemicals', logo:'/images/makwande-chemicals-from-team-photo.webp', href:null, alt:'Makwande Chemicals logo from the supplied Makwande team photograph'},
+    {name:'Chemin', logo:'https://www.chemin.co.za/wp-content/uploads/2017/03/Chemin-logo-footer.png', href:'https://www.chemin.co.za/', alt:'Official Chemin logo — South African Chemical Technology Incubator'}
   ];
   return <section className="partners-section" id="partners"><div className="container">
     <div className="partner-strip-heading"><strong>OUR STRATEGIC PARTNERS</strong><span>COLLABORATION IN PROGRESS</span></div>
