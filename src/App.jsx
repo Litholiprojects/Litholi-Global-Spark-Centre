@@ -13,13 +13,13 @@ const callApi = async (path, options = {}, token = '') => {
 };
 
 const sectors = [
-  { title: 'Engineering & Technical Training', category: 'Engineering and Manufacturing', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Artisans_in_training.jpg?width=1800', alt: 'South African artisans undertaking practical mechanical and engineering training in a workshop.', credit: 'Msizwembuyazi · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Artisans_in_training.jpg', position: 'center 45%' },
-  { title: 'Chemical Manufacturing & Laboratory Skills', category: 'Engineering and Manufacturing', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lab_technician_looking_through_the_microscope.jpg?width=1800', alt: 'A laboratory technician using a microscope in a professional laboratory.', credit: 'Shixart1985 · CC BY 2.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Lab_technician_looking_through_the_microscope.jpg', position: 'center 45%' },
-  { title: 'Construction, Plumbing & Bricklaying', category: 'Construction and Trades', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bricklaying_Craft_in_Action.jpg?width=1800', alt: 'A tradesperson undertaking practical bricklaying work on a construction site.', credit: 'NiferO · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Bricklaying_Craft_in_Action.jpg', position: 'center 50%' },
-  { title: 'Welding & Fabrication', category: 'Construction and Trades', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Factory_worker_welding_mesh.jpg?width=1800', alt: 'A factory worker completing welding and metal fabrication work with protective equipment.', credit: 'GlynD · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Factory_worker_welding_mesh.jpg', position: 'center 48%' },
-  { title: 'Agriculture & Poultry Farming', category: 'Agriculture', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Explaining_farming_practices_for_rural_development.jpg?width=1800', alt: 'Agriculture learners and an extension officer discussing farming practices in South Africa.', credit: 'Bianca Lawrence53 · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Explaining_farming_practices_for_rural_development.jpg', position: 'center 44%' },
-  { title: 'Sewing, Clothing & Embroidery', category: 'Textiles and Creative Skills', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Azama_Tailoring_Training_Students.jpg?width=1800', alt: 'Learners developing tailoring and sewing skills at a training centre.', credit: 'SadiqY56 · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Azama_Tailoring_Training_Students.jpg', position: 'center 45%' },
-  { title: 'Computer & Digital Skills', category: 'Digital Skills', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Computer_litaracy.jpg?width=1800', alt: 'Learners practising computer literacy and digital skills on desktop computers.', credit: 'Benitta2025 · CC0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Computer_litaracy.jpg', position: 'center 45%' }
+  { title: 'Engineering & Technical Training', category: 'Engineering and Manufacturing', image: '/images/litholi-training-gallery.webp', position: '0% 0%', alt: 'South African trainees working together in a technical workshop.' },
+  { title: 'Chemical Manufacturing & Laboratory Skills', category: 'Engineering and Manufacturing', image: '/images/litholi-training-gallery.webp', position: '50% 0%', alt: 'Learners undertaking practical chemical manufacturing and production training.' },
+  { title: 'Construction, Plumbing & Bricklaying', category: 'Construction and Trades', image: '/images/litholi-training-gallery.webp', position: '0% 50%', alt: 'Trainee completing practical bricklaying and construction skills training.' },
+  { title: 'Welding & Fabrication', category: 'Construction and Trades', image: '/images/litholi-training-gallery.webp', position: '50% 50%', alt: 'Learner practising welding and metal fabrication in a workshop.' },
+  { title: 'Agriculture & Poultry Farming', category: 'Agriculture', image: '/images/litholi-training-gallery.webp', position: '100% 50%', alt: 'Agriculture and poultry farming practical training.' },
+  { title: 'Sewing, Clothing & Embroidery', category: 'Textiles and Creative Skills', image: '/images/litholi-training-gallery.webp', position: '0% 100%', alt: 'Learners developing sewing and textile production skills.' },
+  { title: 'Computer & Digital Skills', category: 'Digital Skills', image: '/images/litholi-training-gallery.webp', position: '100% 100%', alt: 'Learners developing computer and digital skills in a training room.' }
 ];
 const fallbackCourses = [
 ['Computer Practice Fundamentals','Digital Skills','Computer hardware, operating systems, typing, file management and internet safety.'],
@@ -224,12 +224,12 @@ function App() {
         <div className="container">
           <div className="programmes-heading"><div className="eyebrow dark">SKILLS · TRAINING · EMPLOYMENT</div><h2>Our Training Programmes</h2></div>
           <div className="sector-grid">{sectors.map((sector,index)=><article className="sector-card" key={sector.title}>
-            <div className="sector-photo"><img src={sector.image} alt={sector.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer"/></div>
+            <div className="sector-photo"><div className="sector-photo-tile" role="img" aria-label={sector.alt} style={{backgroundImage: `url(${sector.image})`, backgroundPosition: sector.position}}/></div>
             <div className="sector-caption"><span>0{index+1}</span><h3>{sector.title}</h3></div>
-            <div className="sector-credit"><a href={sector.creditUrl} target="_blank" rel="noopener noreferrer">Photo: {sector.credit}</a></div>
+            <div className="sector-credit">PRACTICAL SKILLS DEVELOPMENT</div>
             <button className="sector-explore" onClick={()=>{setCategory(sector.category);goto('programmes');}}>Explore programme <ArrowUpRight size={13}/></button>
           </article>)}</div>
-          <p className="photo-attribution-note">Photography is credited to its original creators and linked to the relevant licence. Images show South African training and work environments; they are not presented as photographs of Litholi learners or Litholi facilities.</p>
+          <p className="photo-attribution-note">Practical learning across technical, manufacturing, construction, agriculture, digital and workplace-safety disciplines.</p>
         </div>
       </section>
       <section className="bursary-feature">
