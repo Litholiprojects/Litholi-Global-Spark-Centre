@@ -342,3 +342,54 @@ body{font-size:15px;line-height:1.65}
   .mkw-brand-mark small{font-size:7px}
   .mkw-brand-divider{height:54px}
 }
+
+
+/* Final legibility pass across admissions, course catalogue and learner portal */
+p{font-size:inherit}
+.page-hero p,.intro-grid p,.about-grid p,.form-aside p,.form-privacy,.admin-intro{font-size:15px;line-height:1.8}
+.section-heading h2,.intro-grid h2{line-height:1.2}
+.heading-note{font-size:14px;line-height:1.7}
+.course-card h3{font-size:18px;line-height:1.4}
+.course-card p{font-size:14px;line-height:1.75;min-height:65px}
+.course-card-top{font-size:11px}
+.course-meta{font-size:11px}
+.course-card-bottom,.course-card-bottom button{font-size:12px}
+.field{font-size:13px;gap:8px}
+.field input,.field select,.field textarea{font-size:14px;padding:13px 14px}
+.form-card h3{font-size:23px}
+.form-privacy,.small-note,.verify-note{font-size:12px;line-height:1.7}
+.table-wrap th{font-size:11px}
+.table-wrap td{font-size:12px;line-height:1.5}
+.table-wrap td select{font-size:12px}
+.stat-card span,.profile-details,.quick-card button,.data-row{font-size:12px}
+.dash-panel h3,.profile-card h3,.quick-card h3{font-size:17px}
+.empty-copy{font-size:13px}
+.admin-sidebar>button{font-size:13px}
+.admin-note{font-size:11px;line-height:1.5}
+.footer-top>p{font-size:13px;line-height:1.8}
+.footer-links button{font-size:12px}
+.footer-bottom{font-size:11px}
+.partner-card h3{font-size:16px}
+.partner-card p{font-size:12px;line-height:1.7}
+.mkw-brand-mark img{max-width:170px;height:88px}
+.mkw-brand-mark.litholi img{max-width:76px;height:86px}
+.mkw-brand-lockup{min-height:168px;padding:23px;gap:18px}
+.mkw-brand-copy p{font-size:16px;line-height:1.8}
+@media(max-width:900px){
+  .mkw-brand-lockup{min-height:150px}
+}
+@media(max-width:680px){
+  .page-hero p,.intro-grid p,.about-grid p,.form-aside p{font-size:14px}
+  .course-card h3{font-size:17px}
+  .course-card p{font-size:13px;min-height:0}
+  .field{font-size:12px}
+  .field input,.field select,.field textarea{font-size:14px}
+  .form-privacy,.small-note,.verify-note{font-size:11px}
+  .table-wrap th,.table-wrap td{font-size:11px}
+  .mkw-brand-mark img{max-width:100px;height:58px}
+  .mkw-brand-mark.litholi img{max-width:55px;height:62px}
+  .mkw-brand-lockup{min-height:122px;padding:12px 8px;gap:7px}
+  .mkw-brand-copy p{font-size:14px}
+  .partner-card h3{font-size:15px}
+  .partner-card p{font-size:11px}
+}
