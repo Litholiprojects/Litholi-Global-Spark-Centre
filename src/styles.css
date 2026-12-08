@@ -576,3 +576,61 @@ p{font-size:inherit}
   .business-support-approval p{font-size:12px}
   .business-support-cta{justify-content:center;white-space:normal}
 }
+
+
+/* Comprehensive adult and rural-enterprise intake form */
+.business-intake-form{margin-top:26px;padding:30px;background:#fff;border:1px solid #dfe4eb;border-radius:6px;box-shadow:0 12px 28px rgba(7,26,58,.055);scroll-margin-top:25px}
+.business-intake-heading{display:grid;grid-template-columns:1.1fr .9fr;gap:25px;align-items:end;padding-bottom:21px;border-bottom:1px solid #e5e9ef}
+.business-intake-heading h3{margin:9px 0 0;color:#091e42;font:800 clamp(22px,2.8vw,30px)/1.2 Manrope,sans-serif;letter-spacing:-.6px}
+.business-intake-heading>p{margin:0;color:#667388;font-size:13px;line-height:1.7}
+.business-form-section{padding:24px 0;border-bottom:1px solid #e8ebf0}
+.business-form-section h4{display:flex;align-items:center;gap:11px;margin:0 0 17px;color:#12284b;font:800 16px Manrope,sans-serif}
+.business-form-section h4 span{display:inline-flex;width:29px;height:29px;align-items:center;justify-content:center;border-radius:50%;background:#0a2145;color:#e5d2ac;font-size:10px}
+.business-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px}
+.business-form-grid .field{min-width:0}
+.business-form-grid .field.full{grid-column:1/-1}
+.business-intake-form .field{display:flex;flex-direction:column;gap:7px;color:#33445d;font:700 12px Manrope,sans-serif}
+.business-intake-form .field input,.business-intake-form .field select,.business-intake-form .field textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #d7dee8;border-radius:3px;background:#fff;color:#24364f;font:400 13px/1.5 Inter,Arial,sans-serif;outline:none}
+.business-intake-form .field input:focus,.business-intake-form .field select:focus,.business-intake-form .field textarea:focus{border-color:#a9873d;box-shadow:0 0 0 3px rgba(198,166,107,.15)}
+.business-intake-form .field textarea{resize:vertical}
+.business-form-help{margin:-7px 0 15px;color:#68768a;font-size:12px;line-height:1.65}
+.business-needs-grid,.business-documents-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.business-check-option{display:flex;align-items:flex-start;gap:9px;min-width:0;padding:10px 11px;background:#f7f8fa;border:1px solid #e3e7ed;border-radius:3px;color:#394a62;font-size:11px;line-height:1.55;cursor:pointer}
+.business-check-option:hover{border-color:#c6a66b;background:#fbf9f4}
+.business-check-option input{flex:0 0 auto;margin:2px 0 0;accent-color:#10284d}
+.business-check-option span{min-width:0}
+.business-other-field{margin-top:16px}
+.business-consent{display:grid;gap:12px;padding:20px 0}
+.business-consent label{display:flex;align-items:flex-start;gap:10px;color:#56657a;font-size:11px;line-height:1.7}
+.business-consent input{flex:0 0 auto;margin-top:3px;accent-color:#10284d}
+.business-form-submit{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:12px}
+.business-form-submit p{max-width:470px;margin:0;color:#788496;font-size:10px;line-height:1.6}
+.business-form-submit .btn{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto}
+.business-form-feedback{margin:15px 0;padding:13px 15px;border-radius:4px;font-size:12px;line-height:1.6}
+.business-form-feedback.success{color:#14532d;background:#eef8f0;border:1px solid #bfdfc5}
+.business-form-feedback.error{color:#8f2525;background:#fff1f1;border:1px solid #f1caca}
+.business-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.business-review-details summary{color:#0b4f88;font-size:11px;font-weight:800;cursor:pointer}
+.business-review-content{min-width:260px;max-width:460px;max-height:520px;overflow:auto;margin-top:9px;padding:12px;background:#f7f8fa;border:1px solid #e2e7ed;border-radius:4px;white-space:normal}
+.business-review-content h4{margin:0 0 6px;font:800 11px Manrope;color:#10284d;text-transform:uppercase}
+.business-review-content>p{margin:4px 0 10px;color:#42536b;font-size:11px;line-height:1.6}
+.business-review-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid #e4e8ee;font-size:10px;line-height:1.55}
+.business-review-row strong{color:#526178;text-transform:capitalize}
+.business-review-row span{color:#172b4d;overflow-wrap:anywhere}
+@media(max-width:800px){
+ .business-intake-heading{grid-template-columns:1fr;gap:10px}
+ .business-intake-form{padding:22px}
+ .business-needs-grid,.business-documents-grid{grid-template-columns:1fr}
+ .business-form-submit{align-items:stretch;flex-direction:column}
+ .business-form-submit .btn{justify-content:center;white-space:normal}
+}
+@media(max-width:560px){
+ .business-intake-form{padding:16px 13px}
+ .business-form-section{padding:20px 0}
+ .business-form-grid{grid-template-columns:1fr}
+ .business-form-grid .field.full{grid-column:auto}
+ .business-intake-form .field input,.business-intake-form .field select,.business-intake-form .field textarea{font-size:14px}
+ .business-form-section h4{font-size:14px}
+ .business-review-content{min-width:220px;max-width:290px}
+ .business-review-row{grid-template-columns:1fr;gap:3px}
+}

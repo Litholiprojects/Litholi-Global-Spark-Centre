@@ -67,6 +67,11 @@ const categories = [...new Set(fallbackCourses.map(c => c[1]))];
 const APPLICATION_FEE = 250;
 const money = value => value == null ? 'Fee to be confirmed' : new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR',maximumFractionDigits:0}).format(Number(value));
 
+const BUSINESS_INDUSTRIES = ["Agriculture, forestry and fishing","Mining and quarrying","Manufacturing and processing","Electricity, gas, utilities and renewable energy","Water, sanitation and waste services","Construction and built environment","Wholesale and retail trade","Transport, logistics and storage","Accommodation, tourism and travel","Food services, catering and hospitality","Information technology, software and telecommunications","Finance, insurance and fintech","Real estate and property services","Professional, scientific and technical services","Administrative and business support services","Education, training and childcare","Healthcare, medical and social care","Arts, culture, media and entertainment","Creative industries, fashion and textiles","Beauty, personal care and wellness","Automotive, machinery and equipment repairs","Security and safety services","Cleaning, facilities and property maintenance","Environmental services and recycling","Community services, NGOs and cooperatives","E-commerce and online businesses","Other / mixed industry"];
+const BUSINESS_SUPPORT_NEEDS = ["Business idea assessment and viability review","Business model and business plan preparation","Company name selection and CIPC company registration assistance","CIPC amendments, annual returns and company records","SARS income tax, VAT and PAYE registration readiness","UIF and Skills Development Levy (SDL) registration guidance","COIDA / Compensation Fund registration guidance","B-BBEE affidavit or certificate readiness","Central Supplier Database (CSD) and supplier registration readiness","CIDB contractor registration and grading guidance","NHBRC registration guidance","Municipal permits, zoning and trading licence guidance","Industry-specific permits and professional registration guidance","Business bank account documentation readiness","Bookkeeping, accounting and financial record setup","Costing, pricing, budgets and cash-flow projections","Funding and grant application preparation","Tender readiness and bid document preparation","Company profile and capability statement","Branding, logo, packaging and product labels","Marketing, social media and customer acquisition","Website, e-commerce and digital tools setup","Product or service development and quality improvement","Business premises, machinery and equipment planning","Supplier sourcing and procurement support","Customer, market access and distribution support","Staff recruitment, HR records and employment documentation","Occupational health, safety and environmental readiness","Operational procedures, SOPs and business record systems","Co-operative or NPO establishment and governance guidance","Export market readiness","Other assistance not listed"];
+const BUSINESS_SUPPORT_DOCUMENTS = ["Owner / director identification documents","Proof of business or residential address","CIPC registration documents","SARS tax registration or tax compliance information","Business bank confirmation letter","Business plan or proposal","Financial statements or bookkeeping records","Supplier quotations / equipment quotations","CSD report or supplier registration details","B-BBEE affidavit or certificate","Industry licences or permits","None available yet"];
+
+
 function App() {
   const [page,setPage]=useState('home');
   const [mobileOpen,setMobileOpen]=useState(false);
@@ -79,6 +84,8 @@ function App() {
   const [user,setUser]=useState(null);
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
+  const [businessSupportBusy,setBusinessSupportBusy]=useState(false);
+  const [businessSupportFeedback,setBusinessSupportFeedback]=useState(null);
   const [dashboard,setDashboard]=useState(null);
   const [adminData,setAdminData]=useState(null);
   const [verifyCode,setVerifyCode]=useState('');
@@ -162,6 +169,28 @@ function App() {
       flash('Application created. Reference: '+r.application.reference+'. R250 application-fee invoice: '+(r.application_fee_invoice?.invoice_number||'issued')+'. Your application will move to review once payment is recorded.');
     }catch(err){flash(err.message);}
     finally{setBusy(false);}
+  };
+  const submitBusinessSupport=async(e)=>{
+    e.preventDefault();
+    setBusinessSupportBusy(true);
+    setBusinessSupportFeedback(null);
+    const form=e.currentTarget;
+    const f=new FormData(form);
+    const body=Object.fromEntries(f.entries());
+    body.support_needs=f.getAll('support_needs');
+    body.documents_available=f.getAll('documents_available');
+    body.funding_amount=body.funding_amount?Number(body.funding_amount):undefined;
+    body.privacy_consent=f.get('privacy_consent')==='on';
+    body.approval_acknowledgement=f.get('approval_acknowledgement')==='on';
+    try{
+      const r=await callApi('/api/business-support/apply',{method:'POST',body:JSON.stringify(body)});
+      setBusinessSupportFeedback({type:'success',message:'Your business-support application has been received. Reference: '+r.application.reference+'. Our team will review the information and contact you.'});
+      form.reset();
+    }catch(error){
+      setBusinessSupportFeedback({type:'error',message:error.message||'We could not submit your form. Please check the required fields and try again.'});
+    }finally{
+      setBusinessSupportBusy(false);
+    }
   };
   const submitVerify=async(e)=>{
     e.preventDefault();setVerification(null);
@@ -275,9 +304,90 @@ function App() {
               <FileCheck2 size={25}/>
               <div><strong>What happens after approval?</strong><p>Support can continue with operational planning, premises and equipment preparation, supplier and customer connections, branding, marketing, record-keeping and launch planning—based on the approved business plan and available resources.</p></div>
             </div>
-            <a className="business-support-cta" href="https://wa.me/27774573727?text=Hello%20Litholi%20Global%20Spark%20Centre%2C%20I%20would%20like%20assistance%20with%20starting%20or%20developing%20a%20business." target="_blank" rel="noopener noreferrer">Enquire about business support <ArrowUpRight size={17}/></a>
+            <button type="button" className="business-support-cta" onClick={()=>document.getElementById('business-support-form')?.scrollIntoView({behavior:'smooth',block:'start'})}>Complete the business support form <ArrowRight size={17}/></button>
           </div>
           <p className="business-support-disclaimer">The Centre can assist with preparation, registration support and business-development administration. Company registrations, licences, regulatory permissions and funding decisions remain subject to the relevant authorities and institutions. Funding or approval is not guaranteed.</p>
+
+          <form className="business-intake-form" id="business-support-form" onSubmit={submitBusinessSupport}>
+            <div className="business-intake-heading">
+              <div><div className="eyebrow dark">BUSINESS SUPPORT APPLICATION</div><h3>Tell us about your business and what you need.</h3></div>
+              <p>Complete all relevant sections. Select as many support services as you need so our team can understand the full scope of assistance required.</p>
+            </div>
+            <div className="business-form-section">
+              <h4><span>01</span> Your contact details</h4>
+              <div className="business-form-grid">
+                <label className="field">Full name and surname *<input name="full_name" required minLength="2" maxLength="120" autoComplete="name" placeholder="Enter your full name"/></label>
+                <label className="field">Mobile / WhatsApp number *<input name="phone" required minLength="7" maxLength="30" autoComplete="tel" placeholder="e.g. 077 000 0000"/></label>
+                <label className="field">Email address *<input type="email" name="email" required autoComplete="email" placeholder="name@example.com"/></label>
+                <label className="field">Preferred contact method *<select name="preferred_contact" defaultValue="WhatsApp" required><option>WhatsApp</option><option>Phone call</option><option>Email</option></select></label>
+              </div>
+            </div>
+            <div className="business-form-section">
+              <h4><span>02</span> Business profile</h4>
+              <div className="business-form-grid">
+                <label className="field">Registered or proposed business name<input name="business_name" maxLength="160" placeholder="Enter the name, if available"/></label>
+                <label className="field">Current business stage *<select name="business_stage" required defaultValue=""><option value="">Select current stage</option><option value="idea">Business idea only</option><option value="planning">Planning / preparing to start</option><option value="newly_registered">Newly registered</option><option value="operating">Already operating</option><option value="growing">Existing business ready to expand</option><option value="cooperative">Co-operative</option><option value="informal_trading">Informal trading / unregistered enterprise</option></select></label>
+                <label className="field">Business legal structure<select name="legal_structure" defaultValue=""><option value="">Not decided / not applicable</option><option>Private company (Pty) Ltd</option><option>Sole proprietor</option><option>Partnership</option><option>Co-operative</option><option>Non-profit company (NPC)</option><option>Non-profit organisation (NPO)</option><option>Trust</option><option>Other / need guidance</option></select></label>
+                <label className="field">Company registration status *<select name="registration_status" required defaultValue=""><option value="">Select registration status</option><option value="not_registered">Not registered</option><option value="registered">Already registered</option><option value="registration_in_progress">Registration in progress</option><option value="not_sure">Not sure / need guidance</option></select></label>
+                <label className="field">Company registration number<input name="registration_number" maxLength="80" placeholder="If already registered"/></label>
+                <label className="field">Industry / sector *<select name="industry" required defaultValue=""><option value="">Choose the main industry</option>{BUSINESS_INDUSTRIES.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+                <label className="field">Specific activity / sub-sector<input name="sub_sector" maxLength="160" placeholder="e.g. poultry farming, plumbing, tailoring"/></label>
+                <label className="field">Business start date (if operating)<input name="start_date" type="date"/></label>
+                <label className="field">Number of employees / people involved<select name="employees" defaultValue=""><option value="">Select</option><option>Just me</option><option>2–5</option><option>6–10</option><option>11–20</option><option>21–50</option><option>More than 50</option><option>Not started yet</option></select></label>
+                <label className="field full">Describe your products or services and what the business will do *<textarea name="business_description" required minLength="20" maxLength="3000" rows="4" placeholder="Explain your business idea or existing operations, products/services, customers and what makes the business valuable."/></label>
+                <label className="field full">Who are your target customers or markets?<textarea name="customer_market" rows="3" maxLength="1500" placeholder="Describe the people, communities, businesses or institutions you intend to serve."/></label>
+                <label className="field full">Website, social media page or online presence (if any)<input name="website_social" maxLength="300" placeholder="Paste a link or write Not yet available"/></label>
+              </div>
+            </div>
+            <div className="business-form-section">
+              <h4><span>03</span> Where the business is based</h4>
+              <div className="business-form-grid">
+                <label className="field">Village / town / suburb *<input name="village_town" required maxLength="120" placeholder="e.g. Kwa Sandile, Tozane"/></label>
+                <label className="field">Municipality *<input name="municipality" required maxLength="120" placeholder="Enter local municipality"/></label>
+                <label className="field">District municipality<input name="district" maxLength="120"/></label>
+                <label className="field">Province *<select name="province" required defaultValue="Eastern Cape"><option>Eastern Cape</option><option>Free State</option><option>Gauteng</option><option>KwaZulu-Natal</option><option>Limpopo</option><option>Mpumalanga</option><option>Northern Cape</option><option>North West</option><option>Western Cape</option></select></label>
+                <label className="field full">Physical / operating address (if available)<input name="physical_address" maxLength="300" placeholder="Street, village, site or farm details"/></label>
+                <label className="field">Postal code<input name="postal_code" maxLength="12"/></label>
+              </div>
+            </div>
+            <div className="business-form-section">
+              <h4><span>04</span> What support do you need?</h4>
+              <p className="business-form-help">Tick every service that applies. You may select multiple services across registration, finance, compliance, funding, operations and business growth.</p>
+              <div className="business-needs-grid">{BUSINESS_SUPPORT_NEEDS.map(x=><label className="business-check-option" key={x}><input type="checkbox" name="support_needs" value={x}/><span>{x}</span></label>)}</div>
+              <label className="field business-other-field">Tell us about any other assistance you require<textarea name="other_support" rows="3" maxLength="2000" placeholder="Add services, challenges or requirements not listed above."/></label>
+            </div>
+            <div className="business-form-section">
+              <h4><span>05</span> Business plan and funding position</h4>
+              <div className="business-form-grid">
+                <label className="field">Business plan / proposal status *<select name="business_plan_status" required defaultValue=""><option value="">Select status</option><option value="not_started">Not started</option><option value="drafting">Being drafted</option><option value="ready_for_submission">Ready for submission / upload</option><option value="submitted_waiting">Submitted and awaiting a decision</option><option value="approved">Approved</option><option value="uploaded">Approved and successfully uploaded</option><option value="declined">Not approved / declined</option><option value="not_applicable">Not applicable / not sure</option></select></label>
+                <label className="field">Funding application status *<select name="funding_status" required defaultValue=""><option value="">Select status</option><option value="not_seeking">Not seeking funding</option><option value="exploring">Exploring funding options</option><option value="preparing">Preparing an application</option><option value="submitted">Application submitted</option><option value="awaiting_decision">Awaiting funder decision</option><option value="approved">Funding approved</option><option value="declined">Funding declined</option><option value="not_sure">Not sure / need guidance</option></select></label>
+                <label className="field">Funding institution / programme (if known)<input name="funding_provider" maxLength="180" placeholder="Name the funder, agency or programme"/></label>
+                <label className="field">Estimated funding amount required (R)<input name="funding_amount" type="number" min="0" max="100000000" step="100" placeholder="Optional estimate"/></label>
+                <label className="field full">What would the funding be used for?<textarea name="funding_purpose" rows="3" maxLength="1500" placeholder="e.g. equipment, stock, premises, machinery, working capital or expansion."/></label>
+              </div>
+            </div>
+            <div className="business-form-section">
+              <h4><span>06</span> Documents you already have</h4>
+              <p className="business-form-help">Tick what is currently available. Do not upload identity, bank or financial documents in this form; the Centre will advise on a secure submission channel if documents are needed.</p>
+              <div className="business-documents-grid">{BUSINESS_SUPPORT_DOCUMENTS.map(x=><label className="business-check-option" key={x}><input type="checkbox" name="documents_available" value={x}/><span>{x}</span></label>)}</div>
+            </div>
+            <div className="business-form-section">
+              <h4><span>07</span> Timing, resources and additional information</h4>
+              <div className="business-form-grid">
+                <label className="field">When would you like to begin? *<select name="preferred_timeline" required defaultValue=""><option value="">Select preferred timeline</option><option>Immediately</option><option>Within 1 month</option><option>Within 3 months</option><option>Within 6 months</option><option>More than 6 months</option><option>Just gathering information</option></select></label>
+                <label className="field">Current contribution / available budget (optional)<input name="available_budget" maxLength="120" placeholder="e.g. No budget yet / R5,000"/></label>
+                <label className="field full">Anything else we should know?<textarea name="additional_notes" rows="4" maxLength="2500" placeholder="Tell us about your challenges, deadlines, approvals already received or any special circumstances."/></label>
+              </div>
+            </div>
+            <div className="business-consent">
+              <label><input type="checkbox" name="privacy_consent" required/><span>I consent to Litholi Global Spark Centre processing the information in this form to assess and respond to my business-support request. I understand that my information will be handled under the Centre's privacy notice.</span></label>
+              <label><input type="checkbox" name="approval_acknowledgement" required/><span>I understand that the Centre can provide guidance and application support, but company registrations, permits, funding awards and approvals are decided by the relevant authorities or funders and are not guaranteed.</span></label>
+            </div>
+            <label className="business-honeypot">Website<input name="website_url" tabIndex="-1" autoComplete="off"/></label>
+            {businessSupportFeedback&&<div className={'business-form-feedback '+businessSupportFeedback.type} role="status" aria-live="polite">{businessSupportFeedback.message}</div>}
+            <div className="business-form-submit"><p>Fields marked * are required. Your form will be stored securely for authorised Centre staff to review.</p><button className="btn btn-navy" type="submit" disabled={businessSupportBusy}>{businessSupportBusy?'Submitting your application…':'Submit business support application'} <ArrowRight size={17}/></button></div>
+          </form>
+
         </div>
       </section>
       <section className="bursary-feature">
@@ -536,6 +646,7 @@ function AdminDashboard({data,token,onNotice,role}){
   const [tab,setTab]=useState('overview');
   const [admissions,setAdmissions]=useState([]);
   const [invoices,setInvoices]=useState([]);
+  const [businessSupportApps,setBusinessSupportApps]=useState([]);
   const [paymentForm,setPaymentForm]=useState(null);
   const [bursaryApps,setBursaryApps]=useState([]);
   const [bursaryRecords,setBursaryRecords]=useState([]);
@@ -546,6 +657,7 @@ function AdminDashboard({data,token,onNotice,role}){
   const [bursaryForm,setBursaryForm]=useState(emptyBursaryForm);
   const load=async()=>{
     try{const r=await callApi('/api/admin/admissions',{},token);setAdmissions(r.applications||[]);}catch{}
+    try{const r=await callApi('/api/admin/business-support-applications',{},token);setBusinessSupportApps(r.applications||[]);}catch{}
     try{const r=await callApi('/api/admin/invoices',{},token);setInvoices(r.invoices||[]);}catch{}
     try{const r=await callApi('/api/admin/bursary-applications',{},token);setBursaryApps(r.applications||[]);}catch{}
     try{const r=await callApi('/api/admin/bursaries',{},token);setBursaryRecords(r.bursaries||[]);}catch{}
@@ -554,6 +666,7 @@ function AdminDashboard({data,token,onNotice,role}){
   };
   useEffect(()=>{load();},[]);
   const changeAdmission=async(id,status)=>{try{await callApi('/api/admin/admissions/'+id,{method:'PATCH',body:JSON.stringify({status})},token);await load();onNotice('Admission application updated.');}catch(e){onNotice(e.message);}};
+  const changeBusinessSupportStatus=async(id,status)=>{try{await callApi('/api/admin/business-support-applications/'+id,{method:'PATCH',body:JSON.stringify({status})},token);await load();onNotice('Business-support application status updated.');}catch(e){onNotice(e.message);}};
   const recordPayment=async(e)=>{e.preventDefault();if(!paymentForm)return;setLoading(true);try{await callApi('/api/admin/invoices/'+paymentForm.invoice_id+'/payments',{method:'POST',body:JSON.stringify({amount:Number(paymentForm.amount),method:paymentForm.method,provider_reference:paymentForm.provider_reference||undefined})},token);setPaymentForm(null);await load();onNotice('Payment recorded. The invoice and linked application status have been updated.');}catch(error){onNotice(error.message);}finally{setLoading(false);}};
   const createBursary=async(e)=>{
     e.preventDefault();setLoading(true);
@@ -576,9 +689,10 @@ function AdminDashboard({data,token,onNotice,role}){
   };
   const publishBursary=async(id)=>{try{await callApi('/api/admin/bursaries/'+id,{method:'PATCH',body:JSON.stringify({status:'open'})},token);await load();onNotice('Bursary published to the public funding page.');}catch(e){onNotice(e.message);}};
   const changeRole=async(id,role)=>{try{await callApi('/api/admin/users/'+id,{method:'PATCH',body:JSON.stringify({role})},token);await load();onNotice('User role updated.');}catch(e){onNotice(e.message);}};
-  return <div className="admin-layout"><aside className="admin-sidebar"><div className="admin-label">INSTITUTIONAL MANAGEMENT</div>{[['overview','Overview'],['admissions','Admissions'],...(role==='administrator'||role==='finance'?[['fees','Fees & payments']]:[]),['bursaries','Bursaries & scholarships'],['courses','Programmes'],['people','Students & staff']].map(x=><button className={tab===x[0]?'selected':''} key={x[0]} onClick={()=>setTab(x[0])}>{x[1]}</button>)}<div className="admin-note">Access level: <strong>{role?.replace('_',' ')||'authorised staff'}</strong><br/>Manage learner records responsibly and restrict sensitive data to authorised staff.</div></aside><div className="admin-content">
+  return <div className="admin-layout"><aside className="admin-sidebar"><div className="admin-label">INSTITUTIONAL MANAGEMENT</div>{[['overview','Overview'],['admissions','Admissions'],...(role==='administrator'||role==='finance'?[['fees','Fees & payments']]:[]),...(role==='administrator'||role==='facilitator'?[['business-support','Business support']]:[]),['bursaries','Bursaries & scholarships'],['courses','Programmes'],['people','Students & staff']].map(x=><button className={tab===x[0]?'selected':''} key={x[0]} onClick={()=>setTab(x[0])}>{x[1]}</button>)}<div className="admin-note">Access level: <strong>{role?.replace('_',' ')||'authorised staff'}</strong><br/>Manage learner records responsibly and restrict sensitive data to authorised staff.</div></aside><div className="admin-content">
     {tab==='overview'&&<><div className="eyebrow dark">INSTITUTIONAL SNAPSHOT</div><h2>Management overview</h2><div className="dash-stats"><Stat label="Published course outlines" value={data?.courses??'—'}/><Stat label="Open funding opportunities" value={data?.openBursaries??'—'}/><Stat label="Recorded payments" value={money(data?.recordedPayments??0)}/><Stat label="Registered accounts" value={(data?.users||[]).reduce((n,x)=>n+Number(x.count||0),0)}/></div><div className="admin-kpi-note">Funding opportunities shown here must be verified before publication. Programme outlines are not representations of accredited qualifications.</div><DashPanel title="Admissions pipeline"><Rows rows={(data?.admissions||[]).map(x=>({title:x.status.replace('_',' '),sub:x.count+' applications'}))} empty="No admission applications yet."/></DashPanel><DashPanel title="Bursary application pipeline"><Rows rows={(data?.bursaryApplications||[]).map(x=>({title:x.status,sub:x.count+' applications'}))} empty="No bursary applications yet."/></DashPanel></>}
     {tab==='admissions'&&<><div className="eyebrow dark">APPLICANT MANAGEMENT</div><h2>Admissions applications</h2><div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Programme</th><th>Reference</th><th>Education</th><th>Application fee</th><th>Status</th><th>Review</th></tr></thead><tbody>{admissions.map(a=><tr key={a.id}><td>{a.applicant_name}<small>{a.email} · {a.phone}</small></td><td>{a.course_title||'Not selected'}</td><td>{a.reference}</td><td>{a.education_level||'Not supplied'}</td><td><span className="status-pill">{a.application_fee_status||'Not invoiced'}</span>{a.application_fee_amount!=null&&<small>{money(a.application_fee_amount)} · {a.application_fee_invoice||'Invoice'}</small>}</td><td><span className="status-pill">{a.status.replaceAll('_',' ')}</span></td><td><select value={a.status} onChange={e=>changeAdmission(a.id,e.target.value)}><option value="awaiting_application_fee">Awaiting R250 fee</option><option value="received">Received</option><option value="under_review">Under review</option><option value="shortlisted">Shortlisted</option><option value="accepted">Accepted</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option><option value="enrolled">Enrolled</option></select></td></tr>)}</tbody></table>{!admissions.length&&<p className="table-empty">No applications have been received.</p>}</div><button className="btn btn-outline-dark admin-refresh" onClick={load}>Refresh applications <ArrowRight size={15}/></button></>}
+    {tab==='business-support'&&<><div className="eyebrow dark">RURAL ENTERPRISE DEVELOPMENT</div><h2>Business-support applications</h2><p className="admin-intro">Review the full information supplied by entrepreneurs. Treat contact and business information as confidential and use it only for the requested support assessment.</p><div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Business / industry</th><th>Support requested</th><th>Received</th><th>Application status</th><th>Full intake</th></tr></thead><tbody>{businessSupportApps.map(a=><tr key={a.id}><td>{a.full_name}<small>{a.email}<br/>{a.phone}</small><small>Ref: {a.reference}</small></td><td>{a.business_name||'Name not supplied'}<small>{a.industry}</small><small>{String(a.business_stage||'').replaceAll('_',' ')}</small></td><td>{(a.support_needs||[]).slice(0,3).join(' · ')}{(a.support_needs||[]).length>3&&<small>+ {(a.support_needs||[]).length-3} more services</small>}</td><td>{new Date(a.created_at).toLocaleString('en-ZA')}</td><td><select value={a.status} onChange={e=>changeBusinessSupportStatus(a.id,e.target.value)}><option value="new">New enquiry</option><option value="contacted">Contacted</option><option value="consultation_booked">Consultation booked</option><option value="in_development">In development</option><option value="awaiting_external_decision">Awaiting external decision</option><option value="approved">Approved</option><option value="established">Established</option><option value="closed">Closed</option></select></td><td><details className="business-review-details"><summary>View full form</summary><div className="business-review-content"><h4>Services requested</h4><p>{(a.support_needs||[]).join(' · ')||'Not supplied'}</p>{Object.entries(a.details||{}).filter(([key])=>!['support_needs','privacy_consent','approval_acknowledgement','website_url'].includes(key)).map(([key,value])=><div className="business-review-row" key={key}><strong>{key.replaceAll('_',' ')}</strong><span>{Array.isArray(value)?value.join(' · '):value==null||value===''?'Not supplied':String(value).replaceAll('_',' ')}</span></div>)}{a.reviewer_notes&&<p><strong>Internal notes:</strong> {a.reviewer_notes}</p>}</div></details></td></tr>)}</tbody></table>{!businessSupportApps.length&&<p className="table-empty">No business-support applications have been received.</p>}</div><button className="btn btn-outline-dark admin-refresh" onClick={load}>Refresh business-support applications <ArrowRight size={15}/></button></>}
     {tab==='fees'&&<><div className="eyebrow dark">APPLICATION FEE MANAGEMENT</div><h2>Invoices and payment records</h2><p className="admin-intro">The compulsory programme application fee is R250 per application. Registration fees and tuition fees are separate charges. Record a payment only after the funds have cleared in the Centre's account.</p><div className="table-wrap"><table><thead><tr><th>Applicant</th><th>Application reference</th><th>Invoice</th><th>Description</th><th>Amount</th><th>Paid</th><th>Status</th><th>Action</th></tr></thead><tbody>{invoices.map(inv=><tr key={inv.id}><td>{inv.applicant_name||inv.student_name||'Applicant account not linked'}<small>{inv.email||''}</small></td><td>{inv.application_reference||'—'}</td><td>{inv.invoice_number}</td><td>{inv.description}</td><td>{money(inv.amount)}</td><td>{money(inv.paid_amount||0)}</td><td><span className="status-pill">{inv.status}</span></td><td><button className="small-action" disabled={inv.status==='paid'||inv.status==='cancelled'} onClick={()=>setPaymentForm({invoice_id:inv.id,invoice_number:inv.invoice_number,amount:String(Math.max(0,Number(inv.amount)-Number(inv.paid_amount||0)).toFixed(2)),method:'EFT',provider_reference:''})}>Record payment</button></td></tr>)}</tbody></table>{!invoices.length&&<p className="table-empty">No invoices have been issued.</p>}</div>{paymentForm&&<form className="form-card admin-form" onSubmit={recordPayment}><h3>Record payment · {paymentForm.invoice_number}</h3><div className="form-grid"><label className="field">Amount received (R) *<input type="number" min="0.01" step="0.01" value={paymentForm.amount} onChange={e=>setPaymentForm({...paymentForm,amount:e.target.value})} required/></label><label className="field">Payment method *<select value={paymentForm.method} onChange={e=>setPaymentForm({...paymentForm,method:e.target.value})}><option value="EFT">EFT</option><option value="Cash">Cash</option><option value="Card">Card</option><option value="Other">Other</option></select></label><label className="field full">Bank / receipt reference (optional)<input value={paymentForm.provider_reference} onChange={e=>setPaymentForm({...paymentForm,provider_reference:e.target.value})}/></label></div><p className="form-privacy">Check the bank statement or official receipt before recording a payment. This action updates the invoice and, when the R250 application fee is fully paid, releases the linked application to the admissions review queue.</p><div className="form-actions"><button className="btn btn-navy" disabled={loading}>{loading?'Saving…':'Confirm payment received'} <CheckCircle2 size={15}/></button><button type="button" className="btn btn-outline-dark" onClick={()=>setPaymentForm(null)}>Cancel</button></div></form>}</>}
     {tab==='bursaries'&&<><div className="eyebrow dark">FUNDING MANAGEMENT</div><h2>Bursaries and scholarships</h2><p className="admin-intro">Add funding opportunities only after checking the funder, official application route, eligibility and closing date. New entries start as drafts and are not visible to learners until published.</p><form className="form-card admin-form" onSubmit={createBursary}><h3>New bursary / scholarship draft</h3>
       <div className="form-grid">
