@@ -66,6 +66,11 @@
 .admin-coverage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .admin-coverage span{display:flex;align-items:center;gap:8px;padding:12px;background:#f7f8fa;border:1px solid #edf0f3;color:#56667b;font-size:10px}
 .admin-coverage svg{width:16px;height:16px;color:#a17e42;flex:0 0 auto}
+.admin-report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:13px}
+.admin-report-head h3{margin:0 0 6px}
+.admin-report-head p{max-width:560px;margin:0;color:var(--admin-muted);font-size:11px;line-height:1.6}
+.admin-report-head>span{flex:0 0 auto;padding:6px 8px;border:1px solid var(--admin-line);border-radius:3px;background:#f7f8fa;color:#647286;font:800 9px Manrope;white-space:nowrap}
+.admin-report-note{margin:4px 0 16px;color:#8792a1;font-size:10px;line-height:1.65}
 .admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 15px}
 .admin-form-grid>label{display:flex;flex-direction:column;gap:7px;min-width:0;color:#41516a;font:700 11px Manrope}
 .admin-form-grid .wide{grid-column:1/-1}
