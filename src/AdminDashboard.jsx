@@ -1,0 +1,423 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Activity, ArrowDownToLine, ArrowRight, Award, BookOpen, BriefcaseBusiness, Building2,
+  CalendarDays, CheckCircle2, ClipboardCheck, FileText, GraduationCap, LayoutDashboard,
+  Megaphone, RefreshCw, Search, ShieldCheck, Users, Wallet, X
+} from 'lucide-react';
+import './admin.css';
+
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const money = value => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(Number(value || 0));
+const dateLabel = value => value ? new Date(value).toLocaleDateString('en-ZA') : '—';
+const dateTime = value => value ? new Date(value).toLocaleString('en-ZA') : '—';
+
+async function adminApi(path, options = {}, token = '') {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      ...(typeof FormData !== 'undefined' && options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'The administration request could not be completed.');
+  return data;
+}
+
+const roleTabs = {
+  administrator: [
+    ['overview','Overview',LayoutDashboard],['admissions','Admissions',FileText],['learners','Learners',GraduationCap],
+    ['enrolments','Enrolments',BookOpen],['attendance','Attendance',CalendarDays],['assessments','Assessments',ClipboardCheck],
+    ['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],
+    ['business-support','Business support',Building2],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],
+    ['careers','Jobs & applications',BriefcaseBusiness],['employers','Employers',Building2],
+    ['communications','Communications',Megaphone],['people','Users & access',Users],['audit','Audit trail',Activity]
+  ],
+  facilitator: [
+    ['overview','Overview',LayoutDashboard],['admissions','Admissions',FileText],['learners','Learners',GraduationCap],
+    ['enrolments','Enrolments',BookOpen],['attendance','Attendance',CalendarDays],['assessments','Assessments',ClipboardCheck],
+    ['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['business-support','Business support',Building2]
+  ],
+  assessor: [
+    ['overview','Overview',LayoutDashboard],['learners','Learners',GraduationCap],
+    ['assessments','Assessments',ClipboardCheck],['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen]
+  ],
+  finance: [
+    ['overview','Overview',LayoutDashboard],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],['learners','Learners',GraduationCap]
+  ]
+};
+
+function Metric({ label, value, caption }) {
+  return <article className="admin-metric"><span>{label}</span><strong>{value == null ? '—' : value}</strong>{caption && <small>{caption}</small>}</article>;
+}
+function SectionHeading({ eyebrow, title, note, actions }) {
+  return <div className="admin-section-heading"><div><span className="admin-eyebrow">{eyebrow}</span><h2>{title}</h2>{note && <p>{note}</p>}</div>{actions && <div className="admin-heading-actions">{actions}</div>}</div>;
+}
+function Empty({ children = 'No records have been entered yet.' }) {
+  return <div className="admin-empty"><FileText size={22}/><span>{children}</span></div>;
+}
+function Table({ headers, children, empty }) {
+  return <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{children}</tbody></table>{empty && <Empty>{empty}</Empty>}</div>;
+}
+function Status({ value }) {
+  const text = String(value || 'unknown').replaceAll('_',' ');
+  return <span className={'admin-status status-' + String(value || '').toLowerCase().replaceAll('_','-')}>{text}</span>;
+}
+function Field({ label, children, wide = false }) {
+  return <label className={wide ? 'wide' : ''}>{label}{children}</label>;
+}
+
+export function EmployerDashboard({ token, onNotice }) {
+  const [jobs,setJobs] = useState([]);
+  const [applications,setApplications] = useState([]);
+  const [form,setForm] = useState({title:'',organisation:'',location:'',description:'',requirements:'',closing_date:'',external_url:''});
+  const [busy,setBusy] = useState(false);
+  const load = async () => {
+    try {
+      const [j,a] = await Promise.all([adminApi('/api/employer/jobs',{},token),adminApi('/api/employer/applications',{},token)]);
+      setJobs(j.jobs||[]); setApplications(a.applications||[]);
+    } catch (e) { onNotice(e.message); }
+  };
+  useEffect(()=>{load();},[token]);
+  const submit = async e => {
+    e.preventDefault(); setBusy(true);
+    try {
+      await adminApi('/api/employer/jobs',{method:'POST',body:JSON.stringify({...form,closing_date:form.closing_date||undefined,external_url:form.external_url||undefined})},token);
+      setForm({title:'',organisation:'',location:'',description:'',requirements:'',closing_date:'',external_url:''});
+      await load(); onNotice('Vacancy saved as a draft for institutional review.');
+    } catch(e){onNotice(e.message);} finally{setBusy(false);}
+  };
+  const update = async (id,status) => {
+    try { await adminApi('/api/employer/applications/'+id,{method:'PATCH',body:JSON.stringify({status})},token); await load(); onNotice('Candidate status updated.'); }
+    catch(e){onNotice(e.message);}
+  };
+  return <section className="admin-shell employer-shell">
+    <header className="admin-topbar"><div><span className="admin-eyebrow">EMPLOYER WORKSPACE</span><h2>Vacancy and candidate management</h2><p>Your vacancies remain drafts until approved for publication.</p></div><button className="admin-btn secondary" onClick={load}><RefreshCw size={15}/> Refresh</button></header>
+    <div className="admin-grid four"><Metric label="Your vacancies" value={jobs.length}/><Metric label="Published vacancies" value={jobs.filter(j=>j.status==='published').length}/><Metric label="Applications received" value={applications.length}/><Metric label="Shortlisted" value={applications.filter(a=>a.status==='shortlisted').length}/></div>
+    <div className="admin-panel"><h3>Create a vacancy</h3><form className="admin-form-grid" onSubmit={submit}>
+      <Field label="Job title *"><input required minLength="3" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></Field>
+      <Field label="Organisation *"><input required minLength="2" value={form.organisation} onChange={e=>setForm({...form,organisation:e.target.value})}/></Field>
+      <Field label="Location"><input value={form.location} onChange={e=>setForm({...form,location:e.target.value})}/></Field>
+      <Field label="Closing date"><input type="date" value={form.closing_date} onChange={e=>setForm({...form,closing_date:e.target.value})}/></Field>
+      <Field label="Job description *" wide><textarea required minLength="20" rows="4" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></Field>
+      <Field label="Requirements" wide><textarea rows="3" value={form.requirements} onChange={e=>setForm({...form,requirements:e.target.value})}/></Field>
+      <Field label="External application URL" wide><input type="url" value={form.external_url} onChange={e=>setForm({...form,external_url:e.target.value})}/></Field>
+      <div className="wide"><button className="admin-btn primary" disabled={busy}>{busy?'Saving…':'Save vacancy draft'} <ArrowRight size={15}/></button></div>
+    </form></div>
+    <div className="admin-panel"><h3>Your vacancies</h3><Table headers={['Vacancy','Location','Status','Created']} empty={!jobs.length?'No vacancies created yet.':null}>
+      {jobs.map(j=><tr key={j.id}><td><strong>{j.title}</strong><small>{j.organisation}</small></td><td>{j.location||'—'}</td><td><Status value={j.status}/></td><td>{dateLabel(j.created_at)}</td></tr>)}
+    </Table></div>
+    <div className="admin-panel"><h3>Candidate applications</h3><Table headers={['Candidate','Vacancy','Submitted','Pipeline status']} empty={!applications.length?'No candidate applications received yet.':null}>
+      {applications.map(a=><tr key={a.id}><td><strong>{a.student_name}</strong><small>{a.student_email}</small></td><td>{a.job_title}</td><td>{dateLabel(a.created_at)}</td><td><select value={a.status} onChange={e=>update(a.id,e.target.value)}><option value="submitted">Submitted</option><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="offered">Offered</option><option value="declined">Declined</option></select></td></tr>)}
+    </Table></div>
+  </section>;
+}
+
+export default function AdminDashboard({data,token,onNotice,role}) {
+  const isAdmin=role==='administrator', isFacilitator=role==='facilitator', isAssessor=role==='assessor';
+  const tabs=roleTabs[role]||roleTabs.administrator;
+  const [tab,setTab]=useState('overview');
+  const [search,setSearch]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [overview,setOverview]=useState(data||{});
+  const [admissions,setAdmissions]=useState([]);
+  const [businessApps,setBusinessApps]=useState([]);
+  const [students,setStudents]=useState([]);
+  const [enrolments,setEnrolments]=useState([]);
+  const [sessions,setSessions]=useState([]);
+  const [roster,setRoster]=useState([]);
+  const [assessments,setAssessments]=useState([]);
+  const [results,setResults]=useState([]);
+  const [certificates,setCertificates]=useState([]);
+  const [courses,setCourses]=useState([]);
+  const [modules,setModules]=useState([]);
+  const [invoices,setInvoices]=useState([]);
+  const [bursaries,setBursaries]=useState([]);
+  const [bursaryApps,setBursaryApps]=useState([]);
+  const [jobs,setJobs]=useState([]);
+  const [jobApps,setJobApps]=useState([]);
+  const [employers,setEmployers]=useState([]);
+  const [announcements,setAnnouncements]=useState([]);
+  const [users,setUsers]=useState([]);
+  const [auditLogs,setAuditLogs]=useState([]);
+  const [selectedSession,setSelectedSession]=useState('');
+  const [selectedAssessment,setSelectedAssessment]=useState('');
+  const [markDrafts,setMarkDrafts]=useState({});
+  const [newCourse,setNewCourse]=useState({code:'',title:'',category:'Digital Skills',description:'',duration:'',is_published:false});
+  const [newEnrolment,setNewEnrolment]=useState({student_id:'',course_id:'',cohort:'',start_date:'',expected_end_date:''});
+  const [newSession,setNewSession]=useState({course_id:'',session_date:new Date().toISOString().slice(0,10),cohort:'',topic:''});
+  const [newAssessment,setNewAssessment]=useState({course_id:'',title:'',description:'',due_date:'',max_mark:'100'});
+  const [newCertificate,setNewCertificate]=useState({student_id:'',course_id:'',result:'Pass',expiry_date:''});
+  const [newModule,setNewModule]=useState({course_id:'',title:'',description:'',sequence_no:'1',learning_material_url:''});
+  const [newInvoice,setNewInvoice]=useState({student_id:'',description:'',amount:'',due_date:''});
+  const [payment,setPayment]=useState(null);
+  const [bursaryForm,setBursaryForm]=useState({title:'',description:'',provider_name:'',external_url:'',closes_at:'',funding_value:''});
+  const [announcement,setAnnouncement]=useState({title:'',body:'',audience:'all'});
+  const [notes,setNotes]=useState({});
+
+  useEffect(()=>{if(data)setOverview(data);},[data]);
+  useEffect(()=>{if(!tabs.some(t=>t[0]===tab))setTab(tabs[0]?.[0]||'overview');},[role]);
+  const load=async()=>{
+    const get=async(path,setter,key)=>{try{const r=await adminApi(path,{},token);setter(r[key]||[]);}catch(e){console.warn(path,e.message);}};
+    try{setOverview(await adminApi('/api/admin/overview',{},token));}catch(e){onNotice(e.message);}
+    await Promise.all([
+      get('/api/admin/admissions',setAdmissions,'applications'),
+      get('/api/admin/business-support-applications',setBusinessApps,'applications'),
+      get('/api/admin/students',setStudents,'students'),
+      get('/api/admin/enrolments',setEnrolments,'enrolments'),
+      get('/api/admin/attendance/sessions',setSessions,'sessions'),
+      get('/api/admin/assessments',setAssessments,'assessments'),
+      get('/api/admin/certificates',setCertificates,'certificates'),
+      get('/api/admin/courses',setCourses,'courses'),
+      get('/api/admin/modules',setModules,'modules'),
+      get('/api/admin/invoices',setInvoices,'invoices'),
+      get('/api/admin/bursaries',setBursaries,'bursaries'),
+      get('/api/admin/bursary-applications',setBursaryApps,'applications'),
+      get('/api/admin/jobs',setJobs,'jobs'),
+      get('/api/admin/job-applications',setJobApps,'applications'),
+      get('/api/admin/employers',setEmployers,'employers'),
+      get('/api/admin/announcements',setAnnouncements,'announcements'),
+      get('/api/admin/users',setUsers,'users'),
+      get('/api/admin/audit-logs?limit=150',setAuditLogs,'logs')
+    ]);
+  };
+  useEffect(()=>{load();},[token,role]);
+  const notifyError=e=>onNotice(e?.message||'The change could not be saved.');
+  const action=async(fn,message)=>{setBusy(true);try{await fn();await load();onNotice(message);}catch(e){notifyError(e);}finally{setBusy(false);}};
+  const filtered=(rows,keys)=>rows.filter(row=>keys.some(key=>String(row[key]??'').toLowerCase().includes(search.toLowerCase())));
+  const filteredAdmissions=useMemo(()=>filtered(admissions,['applicant_name','email','phone','reference','course_title','status']),[admissions,search]);
+  const filteredStudents=useMemo(()=>filtered(students,['full_name','email','phone','student_number','province','municipality']),[students,search]);
+  const filteredBusiness=useMemo(()=>filtered(businessApps,['full_name','business_name','industry','email','reference','status']),[businessApps,search]);
+  const filteredEnrolments=useMemo(()=>filtered(enrolments,['student_name','student_email','student_number','course_title','cohort','status']),[enrolments,search]);
+  const filteredInvoices=useMemo(()=>filtered(invoices,['invoice_number','student_name','applicant_name','description','status']),[invoices,search]);
+  const filteredJobs=useMemo(()=>filtered(jobs,['title','organisation','location','status']),[jobs,search]);
+  const downloadFile=async(path,filename)=>{
+    try{const r=await fetch(API+path,{headers:{Authorization:'Bearer '+token}});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||'File download failed.');}
+      const blob=await r.blob();const url=window.URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename||'document';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>window.URL.revokeObjectURL(url),1200);
+    }catch(e){notifyError(e);}
+  };
+  const changeAdmission=(id,status)=>action(()=>adminApi('/api/admin/admissions/'+id,{method:'PATCH',body:JSON.stringify({status})},token),'Admission status updated.');
+  const changeBusiness=(a,status)=>action(()=>adminApi('/api/admin/business-support-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Business-support record updated.');
+  const saveBusinessNotes=a=>action(()=>adminApi('/api/admin/business-support-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status:a.status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Internal case notes saved.');
+  const updateUser=(u,changes)=>action(()=>adminApi('/api/admin/users/'+u.id,{method:'PATCH',body:JSON.stringify(changes)},token),'User access updated.');
+  const updateEnrolment=(e,status)=>action(()=>adminApi('/api/admin/enrolments/'+e.id,{method:'PATCH',body:JSON.stringify({status})},token),'Enrolment status updated.');
+  const updateCourse=(c,is_published)=>action(()=>adminApi('/api/admin/courses/'+c.id,{method:'PATCH',body:JSON.stringify({is_published})},token),is_published?'Programme published.':'Programme moved to draft.');
+  const updateJob=(j,status)=>action(()=>adminApi('/api/admin/jobs/'+j.id,{method:'PATCH',body:JSON.stringify({status})},token),'Vacancy status updated.');
+  const updateJobApp=(a,status)=>action(()=>adminApi('/api/admin/job-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status})},token),'Candidate pipeline updated.');
+  const revokeCertificate=c=>action(()=>adminApi('/api/admin/certificates/'+c.id,{method:'PATCH',body:JSON.stringify({status:'revoked'})},token),'Certificate revoked.');
+  const publishAnnouncement=a=>action(()=>adminApi('/api/admin/announcements/'+a.id,{method:'PATCH',body:JSON.stringify({published:!a.published})},token),a.published?'Announcement unpublished.':'Announcement published.');
+  const submitCourse=async e=>{e.preventDefault();await action(()=>adminApi('/api/admin/courses',{method:'POST',body:JSON.stringify(newCourse)},token),'Programme saved.');setNewCourse({code:'',title:'',category:'Digital Skills',description:'',duration:'',is_published:false});};
+  const submitEnrolment=async e=>{e.preventDefault();await action(()=>adminApi('/api/admin/enrolments',{method:'POST',body:JSON.stringify({...newEnrolment,student_id:Number(newEnrolment.student_id),course_id:Number(newEnrolment.course_id),start_date:newEnrolment.start_date||undefined,expected_end_date:newEnrolment.expected_end_date||undefined})},token),'Learner enrolled.');setNewEnrolment({student_id:'',course_id:'',cohort:'',start_date:'',expected_end_date:''});};
+  const submitSession=async e=>{e.preventDefault();await action(async()=>{const r=await adminApi('/api/admin/attendance/sessions',{method:'POST',body:JSON.stringify({...newSession,course_id:Number(newSession.course_id)})},token);setSelectedSession(String(r.session.id));},'Attendance session created.');};
+  const loadRoster=async id=>{setSelectedSession(id);if(!id){setRoster([]);return;}try{const r=await adminApi('/api/admin/attendance/sessions/'+id+'/roster',{},token);setRoster((r.roster||[]).map(x=>({...x,status:x.status||'present'})));}catch(e){notifyError(e);}};
+  const saveRoster=async()=>action(()=>adminApi('/api/admin/attendance/sessions/'+selectedSession+'/records',{method:'POST',body:JSON.stringify({records:roster.map(x=>({student_id:x.student_id,status:x.status,notes:x.notes||''}))})},token),'Attendance records saved.');
+  const submitAssessment=async e=>{e.preventDefault();await action(async()=>{const r=await adminApi('/api/admin/assessments',{method:'POST',body:JSON.stringify({...newAssessment,course_id:Number(newAssessment.course_id),max_mark:Number(newAssessment.max_mark),due_date:newAssessment.due_date||undefined})},token);setSelectedAssessment(String(r.assessment.id));},'Assessment created.');setNewAssessment({course_id:'',title:'',description:'',due_date:'',max_mark:'100'});};
+  const loadAssessmentResults=async id=>{setSelectedAssessment(id);if(!id){setResults([]);return;}try{const r=await adminApi('/api/admin/assessments/'+id+'/results',{},token);setResults(r.results||[]);setMarkDrafts(Object.fromEntries((r.results||[]).map(x=>[x.student_id,{mark:x.mark==null?'':String(x.mark),feedback:x.feedback||''}])));}catch(e){notifyError(e);}};
+  const saveMarks=async()=>action(async()=>{for(const r of results){const d=markDrafts[r.student_id]||{};if(d.mark===''||d.mark==null)continue;await adminApi('/api/admin/assessments/'+selectedAssessment+'/results',{method:'POST',body:JSON.stringify({student_id:r.student_id,mark:Number(d.mark),feedback:d.feedback||''})},token);}},'Assessment results saved.');
+  const submitCertificate=async e=>{e.preventDefault();await action(async()=>{const r=await adminApi('/api/admin/certificates',{method:'POST',body:JSON.stringify({...newCertificate,student_id:Number(newCertificate.student_id),course_id:Number(newCertificate.course_id),expiry_date:newCertificate.expiry_date||undefined})},token);onNotice('Certificate issued. Verification code: '+r.certificate.verification_code);},'Certificate issued.');setNewCertificate({student_id:'',course_id:'',result:'Pass',expiry_date:''});};
+  const submitModule=async e=>{e.preventDefault();await action(()=>adminApi('/api/admin/modules',{method:'POST',body:JSON.stringify({...newModule,course_id:Number(newModule.course_id),sequence_no:Number(newModule.sequence_no),learning_material_url:newModule.learning_material_url||undefined})},token),'Learning module created.');setNewModule({course_id:'',title:'',description:'',sequence_no:'1',learning_material_url:''});};
+  const submitInvoice=async e=>{e.preventDefault();await action(()=>adminApi('/api/admin/invoices',{method:'POST',body:JSON.stringify({...newInvoice,student_id:Number(newInvoice.student_id),amount:Number(newInvoice.amount),due_date:newInvoice.due_date||undefined})},token),'Invoice issued.');setNewInvoice({student_id:'',description:'',amount:'',due_date:''});};
+  const recordPayment=async e=>{e.preventDefault();if(!payment)return;await action(()=>adminApi('/api/admin/invoices/'+payment.invoice_id+'/payments',{method:'POST',body:JSON.stringify({amount:Number(payment.amount),method:payment.method,provider_reference:payment.provider_reference||undefined})},token),'Payment recorded.');setPayment(null);};
+  const submitBursary=async e=>{e.preventDefault();await action(()=>adminApi('/api/admin/bursaries',{method:'POST',body:JSON.stringify({...bursaryForm,closes_at:bursaryForm.closes_at||undefined,external_url:bursaryForm.external_url||undefined,status:'draft'})},token),'Funding opportunity saved as draft.');setBursaryForm({title:'',description:'',provider_name:'',external_url:'',closes_at:'',funding_value:''});};
+  const submitAnnouncement=async e=>{e.preventDefault();await action(()=>adminApi('/api/admin/announcements',{method:'POST',body:JSON.stringify({...announcement,published:false})},token),'Announcement saved as a draft.');setAnnouncement({title:'',body:'',audience:'all'});};
+
+  return <div className="admin-shell">
+    <aside className="admin-rail">
+      <div className="admin-rail-brand"><span>L</span><div><strong>LITHOLI</strong><small>OPERATIONS CONSOLE</small></div></div>
+      <div className="admin-rail-label">WORKSPACE</div>
+      <nav>{tabs.map(([id,label,Icon])=><button key={id} className={tab===id?'active':''} onClick={()=>{setTab(id);setSearch('');}}><Icon size={16}/><span>{label}</span></button>)}</nav>
+      <div className="admin-rail-footer"><span>Signed-in role</span><strong>{role.replaceAll('_',' ')}</strong><small>Access is restricted by your account permissions.</small></div>
+    </aside>
+    <main className="admin-main">
+      <header className="admin-topbar"><div><span className="admin-eyebrow">LITHOLI GLOBAL SPARK CENTRE · MANAGEMENT</span><h1>{tabs.find(t=>t[0]===tab)?.[1]||'Administration'}</h1><p>Centralised learner, programme, finance and institutional operations.</p></div><button className="admin-btn secondary" onClick={load} disabled={busy}><RefreshCw size={15}/> Refresh records</button></header>
+      {tab!=='overview'&&<div className="admin-toolbar"><label><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search this workspace…"/></label><span>{role.replaceAll('_',' ')} access</span></div>}
+      {tab==='overview'&&<section>
+        <SectionHeading eyebrow="LIVE INSTITUTIONAL SNAPSHOT" title="Management overview" note="Current operational indicators are taken from the central PostgreSQL records." actions={<button className="admin-btn secondary" onClick={load}><RefreshCw size={14}/> Refresh</button>}/>
+        <div className="admin-grid four">
+          <Metric label="Learner accounts" value={overview.students??0} caption="Registered learner profiles"/>
+          <Metric label="Admission applications" value={overview.admissionApplications??0} caption="All received applications"/>
+          <Metric label="Active enrolments" value={(overview.enrolments||[]).find(x=>x.status==='active')?.count??0} caption="Learners currently enrolled"/>
+          <Metric label="Published programmes" value={overview.publishedCourses??0} caption={(overview.courses??0)+' programme records'}/>
+          <Metric label="Recorded payments" value={money(overview.recordedPayments)} caption="Confirmed payment entries"/>
+          <Metric label="Outstanding invoices" value={money(overview.outstandingInvoices)} caption={(overview.invoices??0)+' invoice records'}/>
+          <Metric label="Business support cases" value={(overview.businessSupport||[]).reduce((n,x)=>n+Number(x.count),0)} caption="Entrepreneur enquiries"/>
+          <Metric label="Published vacancies" value={(overview.publishedJobs??0)+' / '+(overview.jobs??0)} caption={(overview.jobApplications??0)+' candidate applications'}/>
+        </div>
+        <div className="admin-grid two">
+          <div className="admin-panel"><h3>Admissions pipeline</h3>{(overview.admissions||[]).length?<div className="admin-pipeline">{overview.admissions.map(x=><div key={x.status}><span>{x.status.replaceAll('_',' ')}</span><strong>{x.count}</strong></div>)}</div>:<Empty>No admissions applications yet.</Empty>}</div>
+          <div className="admin-panel"><h3>Business-support pipeline</h3>{(overview.businessSupport||[]).length?<div className="admin-pipeline">{overview.businessSupport.map(x=><div key={x.status}><span>{x.status.replaceAll('_',' ')}</span><strong>{x.count}</strong></div>)}</div>:<Empty>No business-support cases yet.</Empty>}</div>
+        </div>
+        <div className="admin-panel"><h3>Operational coverage</h3><div className="admin-coverage"><span><CalendarDays/> {overview.attendanceSessions??0} attendance sessions</span><span><ClipboardCheck/> {overview.assessments??0} assessments</span><span><Award/> {overview.certificates??0} active certificates</span><span><BookOpen/> {overview.learningModules??0} learning modules</span><span><Building2/> {overview.employers??0} active employer accounts</span><span><Wallet/> {overview.openBursaries??0} open funding opportunities</span></div></div>
+      </section>}
+
+      {tab==='admissions'&&<section><SectionHeading eyebrow="APPLICANT MANAGEMENT" title="Admissions applications" note="Review each application, check its R250 application-fee status and keep the applicant's CV linked to the reference."/>
+        <Table headers={['Applicant','Programme','Reference','CV / résumé','Application fee','Status','Review']} empty={!filteredAdmissions.length?'No matching admission applications.':null}>
+          {filteredAdmissions.map(a=><tr key={a.id}><td><strong>{a.applicant_name}</strong><small>{a.email} · {a.phone}</small></td><td>{a.course_title||'Not selected'}</td><td>{a.reference}</td><td>{a.cv_document_id?<button className="admin-link" onClick={()=>downloadFile('/api/admin/admissions/'+a.id+'/cv',a.cv_filename)}><ArrowDownToLine size={13}/> {a.cv_filename}</button>:<span className="muted">Not provided</span>}</td><td><Status value={a.application_fee_status||'not invoiced'}/><small>{a.application_fee_amount!=null?money(a.application_fee_amount):'—'} {a.application_fee_invoice||''}</small></td><td><Status value={a.status}/></td><td><select value={a.status} onChange={e=>changeAdmission(a.id,e.target.value)}><option value="awaiting_application_fee">Awaiting fee</option><option value="received">Received</option><option value="under_review">Under review</option><option value="shortlisted">Shortlisted</option><option value="accepted">Accepted</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option><option value="enrolled">Enrolled</option></select></td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='learners'&&<section><SectionHeading eyebrow="LEARNER RECORDS" title="Learner registry" note="Central record of learner contact details, student numbers, education profiles and active enrolments."/>
+        <Table headers={['Learner','Student number','Location','Qualification','Enrolments','Account']} empty={!filteredStudents.length?'No learner accounts have been registered.':null}>
+          {filteredStudents.map(s=><tr key={s.id}><td><strong>{s.full_name}</strong><small>{s.email} · {s.phone||'No phone recorded'}</small></td><td>{s.student_number||'Not assigned'}</td><td>{[s.municipality,s.province].filter(Boolean).join(', ')||'Not supplied'}</td><td>{s.highest_qualification||'Not supplied'}</td><td>{s.active_enrolments||0} active</td><td><Status value={s.is_active?'active':'inactive'}/></td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='enrolments'&&<section><SectionHeading eyebrow="PROGRAMME REGISTRATION" title="Enrolment management" note="Create a learner-to-programme record and monitor progression from active registration to completion or withdrawal."/>
+        <div className="admin-panel"><h3>Register a learner</h3><form className="admin-form-grid" onSubmit={submitEnrolment}>
+          <Field label="Learner *"><select required value={newEnrolment.student_id} onChange={e=>setNewEnrolment({...newEnrolment,student_id:e.target.value})}><option value="">Select learner</option>{students.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number||s.email}</option>)}</select></Field>
+          <Field label="Programme *"><select required value={newEnrolment.course_id} onChange={e=>setNewEnrolment({...newEnrolment,course_id:e.target.value})}><option value="">Select programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></Field>
+          <Field label="Cohort / intake"><input value={newEnrolment.cohort} onChange={e=>setNewEnrolment({...newEnrolment,cohort:e.target.value})}/></Field>
+          <Field label="Start date"><input type="date" value={newEnrolment.start_date} onChange={e=>setNewEnrolment({...newEnrolment,start_date:e.target.value})}/></Field>
+          <Field label="Expected completion"><input type="date" value={newEnrolment.expected_end_date} onChange={e=>setNewEnrolment({...newEnrolment,expected_end_date:e.target.value})}/></Field>
+          <div className="wide"><button className="admin-btn primary" disabled={busy||!students.length||!courses.length}>Create enrolment <ArrowRight size={14}/></button></div>
+        </form></div>
+        <Table headers={['Learner','Programme','Cohort','Start','Expected end','Status']} empty={!filteredEnrolments.length?'No enrolments recorded.':null}>
+          {filteredEnrolments.map(e=><tr key={e.id}><td><strong>{e.student_name}</strong><small>{e.student_number||e.student_email}</small></td><td>{e.course_code} · {e.course_title}</td><td>{e.cohort||'—'}</td><td>{dateLabel(e.start_date)}</td><td>{dateLabel(e.expected_end_date)}</td><td><select value={e.status} onChange={x=>updateEnrolment(e,x.target.value)}><option value="active">Active</option><option value="completed">Completed</option><option value="deferred">Deferred</option><option value="withdrawn">Withdrawn</option></select></td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='attendance'&&<section><SectionHeading eyebrow="LEARNER ENGAGEMENT" title="Attendance register" note="Create a dated learning session, load the active learner roster for its course and record attendance."/>
+        <div className="admin-panel"><h3>Schedule an attendance session</h3><form className="admin-form-grid" onSubmit={submitSession}>
+          <Field label="Programme *"><select required value={newSession.course_id} onChange={e=>setNewSession({...newSession,course_id:e.target.value})}><option value="">Select programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></Field>
+          <Field label="Session date *"><input required type="date" value={newSession.session_date} onChange={e=>setNewSession({...newSession,session_date:e.target.value})}/></Field>
+          <Field label="Cohort (optional)"><input value={newSession.cohort} onChange={e=>setNewSession({...newSession,cohort:e.target.value})}/></Field>
+          <Field label="Topic / learning activity"><input value={newSession.topic} onChange={e=>setNewSession({...newSession,topic:e.target.value})}/></Field>
+          <div className="wide"><button className="admin-btn primary">Create session <ArrowRight size={14}/></button></div>
+        </form></div>
+        <div className="admin-panel"><Field label="Select an attendance session"><select value={selectedSession} onChange={e=>loadRoster(e.target.value)}><option value="">Choose session</option>{sessions.map(s=><option key={s.id} value={s.id}>{s.session_date} · {s.course_title} {s.cohort?'· '+s.cohort:''}</option>)}</select></Field>
+          {selectedSession&&<><Table headers={['Learner','Student number','Attendance status','Notes']} empty={!roster.length?'There are no active enrolments matching this course and cohort.':null}>
+            {roster.map((r,i)=><tr key={r.student_id}><td>{r.full_name}</td><td>{r.student_number||'—'}</td><td><select value={r.status} onChange={e=>setRoster(rows=>rows.map((x,j)=>j===i?{...x,status:e.target.value}:x))}><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="excused">Excused</option></select></td><td><input value={r.notes||''} onChange={e=>setRoster(rows=>rows.map((x,j)=>j===i?{...x,notes:e.target.value}:x))} placeholder="Optional note"/></td></tr>)}
+          </Table><button className="admin-btn primary" disabled={!roster.length||busy} onClick={saveRoster}>Save attendance <CheckCircle2 size={14}/></button></>}
+        </div>
+        <div className="admin-panel"><h3>Attendance sessions</h3><Table headers={['Date','Programme','Topic','Cohort','Records']} empty={!sessions.length?'No attendance sessions yet.':null}>{sessions.map(s=><tr key={s.id}><td>{dateLabel(s.session_date)}</td><td>{s.course_title}</td><td>{s.topic||'—'}</td><td>{s.cohort||'—'}</td><td>{s.recorded||0}</td></tr>)}</Table></div>
+      </section>}
+
+      {tab==='assessments'&&<section><SectionHeading eyebrow="ASSESSMENT & MODERATION" title="Assessment register" note="Create course assessments, select a registered cohort and record learner marks and feedback."/>
+        {(!isAssessor||role==='assessor')&&<div className="admin-panel"><h3>Create assessment</h3><form className="admin-form-grid" onSubmit={submitAssessment}>
+          <Field label="Programme *"><select required value={newAssessment.course_id} onChange={e=>setNewAssessment({...newAssessment,course_id:e.target.value})}><option value="">Select programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></Field>
+          <Field label="Assessment title *"><input required minLength="3" value={newAssessment.title} onChange={e=>setNewAssessment({...newAssessment,title:e.target.value})}/></Field>
+          <Field label="Due date"><input type="date" value={newAssessment.due_date} onChange={e=>setNewAssessment({...newAssessment,due_date:e.target.value})}/></Field>
+          <Field label="Maximum mark *"><input type="number" min="1" value={newAssessment.max_mark} onChange={e=>setNewAssessment({...newAssessment,max_mark:e.target.value})}/></Field>
+          <Field label="Assessment instructions" wide><textarea rows="3" value={newAssessment.description} onChange={e=>setNewAssessment({...newAssessment,description:e.target.value})}/></Field>
+          <div className="wide"><button className="admin-btn primary">Create assessment <ArrowRight size={14}/></button></div>
+        </form></div>}
+        <div className="admin-panel"><Field label="Assessment to mark"><select value={selectedAssessment} onChange={e=>loadAssessmentResults(e.target.value)}><option value="">Select assessment</option>{assessments.map(a=><option key={a.id} value={a.id}>{a.course_title} · {a.title}</option>)}</select></Field>
+          {selectedAssessment&&<><Table headers={['Learner','Mark','Feedback']} empty={!results.length?'No active or completed enrolments for this assessment.':null}>
+            {results.map(r=><tr key={r.student_id}><td><strong>{r.full_name}</strong><small>{r.student_number||'—'} · {r.result_status||'Not marked'}</small></td><td><input type="number" min="0" max={assessments.find(a=>String(a.id)===selectedAssessment)?.max_mark||100} step="0.01" value={markDrafts[r.student_id]?.mark??''} onChange={e=>setMarkDrafts(d=>({...d,[r.student_id]:{...d[r.student_id],mark:e.target.value}}))}/></td><td><input value={markDrafts[r.student_id]?.feedback??''} onChange={e=>setMarkDrafts(d=>({...d,[r.student_id]:{...d[r.student_id],feedback:e.target.value}}))} placeholder="Feedback"/></td></tr>)}
+          </Table><button className="admin-btn primary" disabled={!results.length||busy} onClick={saveMarks}>Save marked results <CheckCircle2 size={14}/></button></>}
+        </div>
+        <div className="admin-panel"><h3>Assessments</h3><Table headers={['Programme','Assessment','Due date','Maximum mark','Created']} empty={!assessments.length?'No assessments created yet.':null}>{assessments.map(a=><tr key={a.id}><td>{a.course_title}</td><td>{a.title}</td><td>{dateLabel(a.due_date)}</td><td>{a.max_mark}</td><td>{dateLabel(a.created_at)}</td></tr>)}</Table></div>
+      </section>}
+
+      {tab==='certificates'&&<section><SectionHeading eyebrow="CREDENTIAL MANAGEMENT" title="Certificate register" note="Issue a certificate only after the learner's programme completion and assessment records have been checked. Revocation is logged."/>
+        {isAdmin&&<div className="admin-panel"><h3>Issue certificate</h3><form className="admin-form-grid" onSubmit={submitCertificate}>
+          <Field label="Learner *"><select required value={newCertificate.student_id} onChange={e=>setNewCertificate({...newCertificate,student_id:e.target.value})}><option value="">Select learner</option>{students.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number||s.email}</option>)}</select></Field>
+          <Field label="Programme *"><select required value={newCertificate.course_id} onChange={e=>setNewCertificate({...newCertificate,course_id:e.target.value})}><option value="">Select programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></Field>
+          <Field label="Result / achievement"><input value={newCertificate.result} onChange={e=>setNewCertificate({...newCertificate,result:e.target.value})}/></Field>
+          <Field label="Expiry date"><input type="date" value={newCertificate.expiry_date} onChange={e=>setNewCertificate({...newCertificate,expiry_date:e.target.value})}/></Field>
+          <div className="wide"><button className="admin-btn primary">Issue certificate <Award size={15}/></button></div>
+        </form></div>}
+        <Table headers={['Certificate number','Learner','Programme','Issue date','Expiry','Status','Action']} empty={!certificates.length?'No certificates have been issued.':null}>
+          {certificates.map(c=><tr key={c.id}><td><strong>{c.certificate_number}</strong><small>Code: {c.verification_code}</small></td><td>{c.student_name}<small>{c.student_number||c.student_email}</small></td><td>{c.course_title}</td><td>{dateLabel(c.issue_date)}</td><td>{dateLabel(c.expiry_date)}</td><td><Status value={c.status}/></td><td>{c.status==='issued'&&isAdmin?<button className="admin-btn danger small" onClick={()=>revokeCertificate(c)}>Revoke</button>:'—'}</td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='programmes'&&<section><SectionHeading eyebrow="PROGRAMME CATALOGUE" title="Programme management" note="Manage the training catalogue, publication state, delivery duration and accreditation disclosures."/>
+        {isAdmin&&<div className="admin-panel"><h3>Add a programme</h3><form className="admin-form-grid" onSubmit={submitCourse}>
+          <Field label="Programme code *"><input required value={newCourse.code} onChange={e=>setNewCourse({...newCourse,code:e.target.value.toUpperCase()})}/></Field>
+          <Field label="Programme title *"><input required minLength="3" value={newCourse.title} onChange={e=>setNewCourse({...newCourse,title:e.target.value})}/></Field>
+          <Field label="Division / category *"><input required value={newCourse.category} onChange={e=>setNewCourse({...newCourse,category:e.target.value})}/></Field>
+          <Field label="Duration"><input value={newCourse.duration} onChange={e=>setNewCourse({...newCourse,duration:e.target.value})}/></Field>
+          <Field label="Description *" wide><textarea required minLength="20" rows="3" value={newCourse.description} onChange={e=>setNewCourse({...newCourse,description:e.target.value})}/></Field>
+          <label className="admin-check wide"><input type="checkbox" checked={newCourse.is_published} onChange={e=>setNewCourse({...newCourse,is_published:e.target.checked})}/> Publish immediately</label>
+          <div className="wide"><button className="admin-btn primary">Save programme <ArrowRight size={14}/></button></div>
+        </form></div>}
+        <Table headers={['Code','Programme','Division','Duration','Accreditation disclosure','Visibility']} empty={!courses.length?'No programmes found.':null}>
+          {courses.map(c=><tr key={c.id}><td>{c.code}</td><td><strong>{c.title}</strong><small>{c.description}</small></td><td>{c.category||'—'}</td><td>{c.duration||'—'}</td><td>{c.accreditation_status||'Not yet confirmed'}<small>{c.accrediting_body||''}</small></td><td>{isAdmin?<button className="admin-btn secondary small" onClick={()=>updateCourse(c,!c.is_published)}>{c.is_published?'Unpublish':'Publish'}</button>:<Status value={c.is_published?'published':'draft'}/>}</td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='modules'&&<section><SectionHeading eyebrow="LEARNING CONTENT" title="Module and resource management" note="Add learning modules to programmes and link approved learning materials."/>
+        {!isAssessor&&<div className="admin-panel"><h3>Add learning module</h3><form className="admin-form-grid" onSubmit={submitModule}>
+          <Field label="Programme *"><select required value={newModule.course_id} onChange={e=>setNewModule({...newModule,course_id:e.target.value})}><option value="">Select programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></Field>
+          <Field label="Module title *"><input required minLength="3" value={newModule.title} onChange={e=>setNewModule({...newModule,title:e.target.value})}/></Field>
+          <Field label="Sequence number"><input type="number" min="1" value={newModule.sequence_no} onChange={e=>setNewModule({...newModule,sequence_no:e.target.value})}/></Field>
+          <Field label="Learning material URL"><input type="url" value={newModule.learning_material_url} onChange={e=>setNewModule({...newModule,learning_material_url:e.target.value})}/></Field>
+          <Field label="Description" wide><textarea rows="3" value={newModule.description} onChange={e=>setNewModule({...newModule,description:e.target.value})}/></Field>
+          <div className="wide"><button className="admin-btn primary">Add module <ArrowRight size={14}/></button></div>
+        </form></div>}
+        <Table headers={['Programme','Sequence','Module','Description','Resource']} empty={!modules.length?'No learning modules added yet.':null}>
+          {modules.map(m=><tr key={m.id}><td>{m.course_title}</td><td>{m.sequence_no}</td><td><strong>{m.title}</strong></td><td>{m.description||'—'}</td><td>{m.learning_material_url?<a className="admin-link" href={m.learning_material_url} target="_blank" rel="noreferrer">Open resource <ArrowRight size={13}/></a>:'Not linked'}</td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='business-support'&&<section><SectionHeading eyebrow="RURAL ENTERPRISE DEVELOPMENT" title="Business-support CRM" note="Track the full intake, uploaded supporting documents, internal case notes and the current assistance stage."/>
+        <Table headers={['Applicant / reference','Business profile','Support needs','Supporting files','Case status','Internal notes']} empty={!filteredBusiness.length?'No business-support applications received.':null}>
+          {filteredBusiness.map(a=><tr key={a.id}><td><strong>{a.full_name}</strong><small>{a.email} · {a.phone}</small><small>{a.reference} · {dateTime(a.created_at)}</small></td><td>{a.business_name||'Name not supplied'}<small>{a.industry} · {String(a.business_stage||'').replaceAll('_',' ')}</small></td><td>{(a.support_needs||[]).join(' · ')||'—'}<details className="admin-record-details"><summary>View full intake</summary><div>{Object.entries(a.details||{}).filter(([k])=>!['support_needs','privacy_consent','approval_acknowledgement','website_url'].includes(k)).map(([k,v])=><p key={k}><strong>{k.replaceAll('_',' ')}:</strong> {Array.isArray(v)?v.join(' · '):String(v??'—')}</p>)}</div></details></td><td>{(a.documents||[]).length?(a.documents||[]).map(d=><button key={d.id} className="admin-link file-link" onClick={()=>downloadFile('/api/admin/business-support-applications/'+a.id+'/documents/'+d.id,d.original_filename)}><ArrowDownToLine size={13}/>{d.original_filename}</button>):<span className="muted">No files</span>}</td><td><select value={a.status} onChange={e=>changeBusiness(a,e.target.value)}><option value="new">New</option><option value="contacted">Contacted</option><option value="consultation_booked">Consultation booked</option><option value="in_development">In development</option><option value="awaiting_external_decision">Awaiting decision</option><option value="approved">Approved</option><option value="established">Established</option><option value="closed">Closed</option></select></td><td><textarea rows="3" value={notes[a.id]??a.reviewer_notes??''} onChange={e=>setNotes(n=>({...n,[a.id]:e.target.value}))} placeholder="Internal case notes"/><button className="admin-btn secondary small" onClick={()=>saveBusinessNotes(a)}>Save notes</button></td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='finance'&&<section><SectionHeading eyebrow="FINANCE & CONTROL" title="Invoices and payment allocation" note="Create charges, record cleared funds and keep invoice balances linked to the correct learner account."/>
+        <div className="admin-panel"><h3>Issue a learner invoice</h3><form className="admin-form-grid" onSubmit={submitInvoice}>
+          <Field label="Learner *"><select required value={newInvoice.student_id} onChange={e=>setNewInvoice({...newInvoice,student_id:e.target.value})}><option value="">Select learner</option>{students.map(s=><option key={s.id} value={s.id}>{s.full_name} · {s.student_number||s.email}</option>)}</select></Field>
+          <Field label="Amount (R) *"><input required type="number" min="0.01" step="0.01" value={newInvoice.amount} onChange={e=>setNewInvoice({...newInvoice,amount:e.target.value})}/></Field>
+          <Field label="Description *" wide><input required minLength="3" value={newInvoice.description} onChange={e=>setNewInvoice({...newInvoice,description:e.target.value})} placeholder="Registration fee, tuition fee, materials…"/></Field>
+          <Field label="Due date"><input type="date" value={newInvoice.due_date} onChange={e=>setNewInvoice({...newInvoice,due_date:e.target.value})}/></Field>
+          <div className="wide"><button className="admin-btn primary">Issue invoice <ArrowRight size={14}/></button></div>
+        </form></div>
+        <Table headers={['Account','Invoice','Description','Total','Paid','Outstanding','Status','Action']} empty={!filteredInvoices.length?'No invoices exist.':null}>
+          {filteredInvoices.map(i=>{const outstanding=Math.max(0,Number(i.amount)-Number(i.paid_amount||0));return <tr key={i.id}><td><strong>{i.applicant_name||i.student_name||'Unlinked applicant'}</strong><small>{i.email||''} · {i.application_reference||''}</small></td><td>{i.invoice_number}</td><td>{i.description}</td><td>{money(i.amount)}</td><td>{money(i.paid_amount)}</td><td>{money(outstanding)}</td><td><Status value={i.status}/></td><td>{outstanding>0&&i.status!=='cancelled'&&<button className="admin-btn secondary small" onClick={()=>setPayment({invoice_id:i.id,invoice_number:i.invoice_number,amount:outstanding.toFixed(2),method:'EFT',provider_reference:''})}>Record payment</button>}</td></tr>;})}
+        </Table>
+        {payment&&<div className="admin-panel admin-payment-panel"><button className="admin-close" onClick={()=>setPayment(null)}><X size={17}/></button><h3>Record payment · {payment.invoice_number}</h3><form className="admin-form-grid" onSubmit={recordPayment}><Field label="Amount received (R) *"><input required type="number" min="0.01" step="0.01" value={payment.amount} onChange={e=>setPayment({...payment,amount:e.target.value})}/></Field><Field label="Method"><select value={payment.method} onChange={e=>setPayment({...payment,method:e.target.value})}><option>EFT</option><option>Cash</option><option>Card</option><option>Other</option></select></Field><Field label="Bank / receipt reference" wide><input value={payment.provider_reference} onChange={e=>setPayment({...payment,provider_reference:e.target.value})}/></Field><div className="wide"><button className="admin-btn primary">Confirm payment received</button></div></form><p className="admin-note">Verify cleared funds or the official receipt before recording a payment.</p></div>}
+      </section>}
+
+      {tab==='bursaries'&&<section><SectionHeading eyebrow="FUNDING DIRECTORY" title="Bursaries and scholarships" note="Create funding opportunities as drafts, verify the official funder and application route, then publish."/>
+        {isAdmin&&<div className="admin-panel"><h3>Add funding opportunity</h3><form className="admin-form-grid" onSubmit={submitBursary}>
+          <Field label="Opportunity title *"><input required value={bursaryForm.title} onChange={e=>setBursaryForm({...bursaryForm,title:e.target.value})}/></Field>
+          <Field label="Funding provider *"><input required value={bursaryForm.provider_name} onChange={e=>setBursaryForm({...bursaryForm,provider_name:e.target.value})}/></Field>
+          <Field label="Official application URL"><input type="url" value={bursaryForm.external_url} onChange={e=>setBursaryForm({...bursaryForm,external_url:e.target.value})}/></Field>
+          <Field label="Closing date"><input type="date" value={bursaryForm.closes_at} onChange={e=>setBursaryForm({...bursaryForm,closes_at:e.target.value})}/></Field>
+          <Field label="Funding value / coverage"><input value={bursaryForm.funding_value} onChange={e=>setBursaryForm({...bursaryForm,funding_value:e.target.value})}/></Field>
+          <Field label="Description *" wide><textarea required minLength="20" rows="3" value={bursaryForm.description} onChange={e=>setBursaryForm({...bursaryForm,description:e.target.value})}/></Field>
+          <div className="wide"><button className="admin-btn primary">Save funding draft</button></div>
+        </form></div>}
+        <Table headers={['Opportunity','Provider','Closing date','Status','Action']} empty={!bursaries.length?'No funding opportunities recorded.':null}>{bursaries.map(b=><tr key={b.id}><td><strong>{b.title}</strong><small>{b.funding_value||''}</small></td><td>{b.provider_name||'—'}</td><td>{dateLabel(b.closes_at)}</td><td><Status value={b.status}/></td><td>{isAdmin&&b.status==='draft'?<button className="admin-btn secondary small" onClick={()=>action(()=>adminApi('/api/admin/bursaries/'+b.id,{method:'PATCH',body:JSON.stringify({status:'open'})},token),'Funding opportunity published.')}>Publish</button>:isAdmin&&b.status==='open'?<button className="admin-btn danger small" onClick={()=>action(()=>adminApi('/api/admin/bursaries/'+b.id,{method:'PATCH',body:JSON.stringify({status:'closed'})},token),'Funding opportunity closed.')}>Close</button>:'—'}</td></tr>)}</Table>
+        <div className="admin-panel"><h3>Learner funding applications</h3><Table headers={['Applicant','Opportunity','Reference','Status','Review']} empty={!bursaryApps.length?'No learner bursary applications received.':null}>
+          {bursaryApps.map(a=><tr key={a.id}><td>{a.student_name}<small>{a.email}</small></td><td>{a.bursary_title}</td><td>{a.reference}</td><td><Status value={a.status}/></td><td>{isAdmin?<select value={a.status} onChange={e=>action(()=>adminApi('/api/admin/bursary-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status:e.target.value,reviewer_notes:a.reviewer_notes||''})},token),'Funding application status updated.')}><option value="submitted">Submitted</option><option value="screening">Screening</option><option value="shortlisted">Shortlisted</option><option value="approved">Approved</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option></select>:'—'}</td></tr>)}
+        </Table></div>
+      </section>}
+
+      {tab==='careers'&&<section><SectionHeading eyebrow="CAREER SERVICES" title="Vacancies and applications" note="Review employer-submitted and centre-managed vacancies, then track candidates through the recruitment pipeline."/>
+        <Table headers={['Vacancy','Employer','Location','Closing date','Status','Publication']} empty={!filteredJobs.length?'No job opportunities recorded.':null}>{filteredJobs.map(j=><tr key={j.id}><td><strong>{j.title}</strong><small>{j.organisation}</small></td><td>{j.employer_email||'Centre-managed'}</td><td>{j.location||'—'}</td><td>{dateLabel(j.closing_date)}</td><td><Status value={j.status}/></td><td><select value={j.status} onChange={e=>updateJob(j,e.target.value)}><option value="draft">Draft</option><option value="published">Published</option><option value="closed">Closed</option></select></td></tr>)}</Table>
+        <div className="admin-panel"><h3>Candidate pipeline</h3><Table headers={['Candidate','Vacancy','Organisation','Date','Status']} empty={!jobApps.length?'No candidate applications received.':null}>{jobApps.map(a=><tr key={a.id}><td><strong>{a.student_name}</strong><small>{a.student_email}</small></td><td>{a.job_title}</td><td>{a.organisation}</td><td>{dateLabel(a.created_at)}</td><td><select value={a.status} onChange={e=>updateJobApp(a,e.target.value)}><option value="submitted">Submitted</option><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="offered">Offered</option><option value="declined">Declined</option></select></td></tr>)}</Table></div>
+      </section>}
+
+      {tab==='employers'&&<section><SectionHeading eyebrow="PARTNER & EMPLOYER RECORDS" title="Employer directory" note="Review registered employer accounts and their associated vacancies."/>
+        <Table headers={['Organisation','Contact person','Account holder','Industry','Vacancies','Access']} empty={!employers.length?'No employer accounts are registered.':null}>{employers.map(e=><tr key={e.id}><td><strong>{e.organisation||'Organisation not supplied'}</strong><small>{e.website||''}</small></td><td>{e.contact_person||'—'}</td><td>{e.full_name}<small>{e.email} · {e.phone||''}</small></td><td>{e.industry||'—'}</td><td>{e.job_count||0}</td><td><Status value={e.is_active?'active':'inactive'}/></td></tr>)}</Table>
+      </section>}
+
+      {tab==='communications'&&<section><SectionHeading eyebrow="INSTITUTIONAL COMMUNICATIONS" title="Announcements" note="Prepare an announcement for a defined audience. New announcements remain unpublished until authorised."/>
+        {isAdmin&&<div className="admin-panel"><h3>Compose announcement</h3><form className="admin-form-grid" onSubmit={submitAnnouncement}>
+          <Field label="Announcement title *"><input required minLength="3" value={announcement.title} onChange={e=>setAnnouncement({...announcement,title:e.target.value})}/></Field>
+          <Field label="Audience"><select value={announcement.audience} onChange={e=>setAnnouncement({...announcement,audience:e.target.value})}><option value="all">All portal users</option><option value="student">Students</option><option value="facilitator">Facilitators</option><option value="assessor">Assessors</option><option value="employer">Employers</option><option value="finance">Finance team</option></select></Field>
+          <Field label="Message *" wide><textarea required minLength="5" rows="4" value={announcement.body} onChange={e=>setAnnouncement({...announcement,body:e.target.value})}/></Field>
+          <div className="wide"><button className="admin-btn primary">Save as draft</button></div>
+        </form></div>}
+        <Table headers={['Announcement','Audience','Created by','Date','Publication']} empty={!announcements.length?'No announcements created.':null}>{announcements.map(a=><tr key={a.id}><td><strong>{a.title}</strong><small>{a.body}</small></td><td>{a.audience}</td><td>{a.created_by_name||'—'}</td><td>{dateTime(a.created_at)}</td><td>{isAdmin?<button className="admin-btn secondary small" onClick={()=>publishAnnouncement(a)}>{a.published?'Unpublish':'Publish'}</button>:<Status value={a.published?'published':'draft'}/>}</td></tr>)}</Table>
+      </section>}
+
+      {tab==='people'&&<section><SectionHeading eyebrow="PEOPLE & ACCESS CONTROL" title="Staff and account administration" note="Assign roles only after confirming the person's identity and responsibilities. Deactivate access when staff leave."/>
+        <Table headers={['Name','Email','Phone','Current role','Role assignment','Account status','Action']} empty={!users.length?'No accounts have been created.':null}>
+          {users.map(u=><tr key={u.id}><td>{u.full_name}</td><td>{u.email}</td><td>{u.phone||'—'}</td><td><Status value={u.role}/></td><td><select value={u.role} onChange={e=>updateUser(u,{role:e.target.value})}><option value="student">Student</option><option value="facilitator">Facilitator</option><option value="assessor">Assessor</option><option value="finance">Finance</option><option value="employer">Employer</option><option value="administrator">Administrator</option></select></td><td><Status value={u.is_active?'active':'inactive'}/></td><td><button className="admin-btn secondary small" onClick={()=>updateUser(u,{is_active:!u.is_active})}>{u.is_active?'Deactivate':'Reactivate'}</button></td></tr>)}
+        </Table>
+      </section>}
+
+      {tab==='audit'&&<section><SectionHeading eyebrow="SECURITY & ACCOUNTABILITY" title="Audit trail" note="A chronological record of sensitive staff actions, downloads, status changes and administrative events."/>
+        <Table headers={['Date / time','Actor','Action','Entity','Record','Metadata']} empty={!auditLogs.length?'No audit events recorded yet.':null}>{auditLogs.map(l=><tr key={l.id}><td>{dateTime(l.created_at)}</td><td>{l.actor_name||'System'}<small>{l.actor_email||''}</small></td><td>{l.action}</td><td>{l.entity_type||'—'}</td><td>{l.entity_id||'—'}</td><td><code>{JSON.stringify(l.metadata||{})}</code></td></tr>)}</Table>
+      </section>}
+
+      {busy&&<div className="admin-saving"><span/> Saving changes…</div>}
+    </main>
+  </div>;
+}
