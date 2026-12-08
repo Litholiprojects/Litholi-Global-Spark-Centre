@@ -218,6 +218,7 @@ function App() {
       </section>
       <AccreditationNotice />
       <PartnersSection />
+      <MakwandeBrandLockup />
       <section className="section sectors-section">
         <div className="container">
           <div className="programmes-heading"><div className="eyebrow dark">SKILLS · TRAINING · EMPLOYMENT</div><h2>Our Training Programmes</h2></div>
@@ -335,6 +336,24 @@ function PartnersSection(){
     </div>)}</div>
     <p className="partner-disclaimer">Organisations shown are part of the Centre's intended collaboration ecosystem. Any partnership, sponsorship, referral, programme delivery or placement arrangement remains subject to the relevant formal agreement and confirmed scope.</p>
   </div></section>;
+}
+function MakwandeBrandLockup(){
+  return <section className="mkw-brand-section">
+    <div className="container mkw-brand-layout">
+      <div className="mkw-brand-copy">
+        <div className="eyebrow dark">A CONNECTED SKILLS ECOSYSTEM</div>
+        <h2>One vision. <em>Shared impact.</em></h2>
+        <p>Litholi Global Spark Centre, Makwande Careers and Makwande Chemicals bring together skills development, career readiness and practical chemical-industry experience in support of opportunity and enterprise in South Africa.</p>
+      </div>
+      <div className="mkw-brand-lockup" aria-label="Litholi Global Spark Centre, Makwande Careers and Makwande Chemicals">
+        <div className="mkw-brand-mark litholi"><img src="/litholi-crest.svg" alt="Litholi Global Spark Centre crest"/><strong>LITHOLI GLOBAL</strong><small>SPARK CENTRE</small></div>
+        <div className="mkw-brand-divider"></div>
+        <div className="mkw-brand-mark"><img src="https://raw.githubusercontent.com/makwandecareer/makwande-careers-frontend/main/public/makwande-careers-logo-clean.svg" alt="Makwande Careers logo"/></div>
+        <div className="mkw-brand-divider"></div>
+        <div className="mkw-brand-mark"><img src="/images/makwande-chemicals-logo.webp" alt="Makwande Chemicals logo"/></div>
+      </div>
+    </div>
+  </section>;
 }
 function PageHero({label,title,text}){return <section className="page-hero"><div className="container"><div className="eyebrow light">{label}</div><h1>{title}</h1><p>{text}</p></div></section>;}
 function Field({label,name,type='text',required=false,placeholder='',defaultValue}){return <label className="field">{label}<input name={name} type={type} required={required} placeholder={placeholder} defaultValue={defaultValue}/></label>;}
