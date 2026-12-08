@@ -42,6 +42,10 @@
   .form-section-title{margin-top:12px}
 }
 
-.sector-image{width:100%;height:100%;background-image:url('/assets/images/litholi-training-sprite.webp');background-size:300% 300%;background-repeat:no-repeat;transition:transform .4s}
+.sector-image{width:100%;height:100%;background-size:cover;background-repeat:no-repeat;transition:transform .4s}
 .sector-card:hover .sector-image{transform:scale(1.035)}
-@media(max-width:680px){.hero-image{background-size:auto,300% 300%;background-position:center,0% 0%}}
+@media(max-width:680px){.hero-image{background-size:cover;background-position:center}}
+
+.sector-photo-image{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.sector-card:hover .sector-photo-image{transform:scale(1.035)}
+.illustration-disclaimer{font-size:10px;color:#7b8796;margin:16px 0 0;line-height:1.65}
