@@ -31,13 +31,13 @@ const roleTabs = {
     ['enrolments','Enrolments',BookOpen],['attendance','Attendance',CalendarDays],['assessments','Assessments',ClipboardCheck],
     ['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity],
     ['business-support','Business support',Building2],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],
-    ['careers','Jobs & applications',BriefcaseBusiness],['employers','Employers',Building2],
+    ['career-support','Makwande Careers',BriefcaseBusiness],['careers','Jobs & applications',BriefcaseBusiness],['employers','Employers',Building2],
     ['communications','Communications',Megaphone],['people','Users & access',Users],['audit','Audit trail',Activity],['reports','Reports & exports',ArrowDownToLine]
   ],
   facilitator: [
     ['overview','Overview',LayoutDashboard],['admissions','Admissions',FileText],['learners','Learners',GraduationCap],
     ['enrolments','Enrolments',BookOpen],['attendance','Attendance',CalendarDays],['assessments','Assessments',ClipboardCheck],
-    ['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity],['business-support','Business support',Building2]
+    ['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity],['business-support','Business support',Building2],['career-support','Makwande Careers',BriefcaseBusiness]
   ],
   assessor: [
     ['overview','Overview',LayoutDashboard],['learners','Learners',GraduationCap],
@@ -123,6 +123,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const [overview,setOverview]=useState(data||{});
   const [admissions,setAdmissions]=useState([]);
   const [businessApps,setBusinessApps]=useState([]);
+  const [careerRequests,setCareerRequests]=useState([]);
   const [students,setStudents]=useState([]);
   const [enrolments,setEnrolments]=useState([]);
   const [sessions,setSessions]=useState([]);
@@ -165,6 +166,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
     await Promise.all([
       get('/api/admin/admissions',setAdmissions,'applications'),
       get('/api/admin/business-support-applications',setBusinessApps,'applications'),
+      get('/api/admin/career-support',setCareerRequests,'requests'),
       get('/api/admin/students',setStudents,'students'),
       get('/api/admin/enrolments',setEnrolments,'enrolments'),
       get('/api/admin/attendance/sessions',setSessions,'sessions'),
@@ -191,6 +193,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const filteredAdmissions=useMemo(()=>filtered(admissions,['applicant_name','email','phone','reference','course_title','status']),[admissions,search]);
   const filteredStudents=useMemo(()=>filtered(students,['full_name','email','phone','student_number','province','municipality']),[students,search]);
   const filteredBusiness=useMemo(()=>filtered(businessApps,['full_name','business_name','industry','email','reference','status']),[businessApps,search]);
+  const filteredCareer=useMemo(()=>filtered(careerRequests,['full_name','email','phone','reference','location','qualification','field_of_study','experience_level','target_roles','preferred_sectors','preferred_locations','status']),[careerRequests,search]);
   const filteredEnrolments=useMemo(()=>filtered(enrolments,['student_name','student_email','student_number','course_title','cohort','status']),[enrolments,search]);
   const filteredInvoices=useMemo(()=>filtered(invoices,['invoice_number','student_name','applicant_name','description','status']),[invoices,search]);
   const filteredJobs=useMemo(()=>filtered(jobs,['title','organisation','location','status']),[jobs,search]);
@@ -202,6 +205,8 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const changeAdmission=(id,status)=>action(()=>adminApi('/api/admin/admissions/'+id,{method:'PATCH',body:JSON.stringify({status})},token),'Admission status updated.');
   const changeBusiness=(a,status)=>action(()=>adminApi('/api/admin/business-support-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Business-support record updated.');
   const saveBusinessNotes=a=>action(()=>adminApi('/api/admin/business-support-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status:a.status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Internal case notes saved.');
+  const updateCareerRequest=(a,status)=>action(()=>adminApi('/api/admin/career-support/'+a.id,{method:'PATCH',body:JSON.stringify({status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Makwande Careers case updated.');
+  const saveCareerNotes=a=>action(()=>adminApi('/api/admin/career-support/'+a.id,{method:'PATCH',body:JSON.stringify({status:a.status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Makwande Careers case notes saved.');
   const updateUser=(u,changes)=>action(()=>adminApi('/api/admin/users/'+u.id,{method:'PATCH',body:JSON.stringify(changes)},token),'User access updated.');
   const updateEnrolment=(e,status)=>action(()=>adminApi('/api/admin/enrolments/'+e.id,{method:'PATCH',body:JSON.stringify({status})},token),'Enrolment status updated.');
   const updateCourse=(c,is_published)=>action(()=>adminApi('/api/admin/courses/'+c.id,{method:'PATCH',body:JSON.stringify({is_published})},token),is_published?'Programme published.':'Programme moved to draft.');
@@ -240,6 +245,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
     { title:'Learning modules', description:'Programme modules and learning-resource references.', rows:modules },
     { title:'Learning progress', description:'Learner module completion and progress records.', rows:learningProgress },
     { title:'Business support', description:'Enterprise-support cases and case-management status.', rows:businessApps },
+    { title:'Makwande Careers requests', description:'Job-search and application-assistance client enquiries.', rows:careerRequests },
     { title:'Invoices and payments', description:'Charges, balances and recorded payment information.', rows:invoices },
     { title:'Funding opportunities', description:'Bursaries and scholarship opportunities.', rows:bursaries },
     { title:'Funding applications', description:'Learner funding applications and review outcomes.', rows:bursaryApps },
@@ -440,6 +446,36 @@ export default function AdminDashboard({data,token,onNotice,role}) {
         <div className="admin-panel"><h3>Learner funding applications</h3><Table headers={['Applicant','Opportunity','Reference','Status','Review']} empty={!bursaryApps.length?'No learner bursary applications received.':null}>
           {bursaryApps.map(a=><tr key={a.id}><td>{a.student_name}<small>{a.email}</small></td><td>{a.bursary_title}</td><td>{a.reference}</td><td><Status value={a.status}/></td><td>{isAdmin?<select value={a.status} onChange={e=>action(()=>adminApi('/api/admin/bursary-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status:e.target.value,reviewer_notes:a.reviewer_notes||''})},token),'Funding application status updated.')}><option value="submitted">Submitted</option><option value="screening">Screening</option><option value="shortlisted">Shortlisted</option><option value="approved">Approved</option><option value="waitlisted">Waitlisted</option><option value="declined">Declined</option></select>:'—'}</td></tr>)}
         </Table></div>
+      </section>}
+
+      {tab==='career-support'&&<section>
+        <SectionHeading eyebrow="MAKWANDE CAREERS · TEMPORARY SERVICE DESK" title="Job application assistance" note="Manage client enquiries received through the Litholi website while the standalone Makwande Careers website is being restored." actions={<button className="admin-btn secondary" onClick={load}><RefreshCw size={14}/> Refresh cases</button>}/>
+        <div className="admin-grid four">
+          <Metric label="Total enquiries" value={careerRequests.length} caption="All submitted requests"/>
+          <Metric label="New enquiries" value={careerRequests.filter(x=>x.status==='new').length} caption="Awaiting first contact"/>
+          <Metric label="Active support" value={careerRequests.filter(x=>['cv_review','active_support','awaiting_documents'].includes(x.status)).length} caption="In progress"/>
+          <Metric label="Placed / completed" value={careerRequests.filter(x=>x.status==='placed').length} caption="Recorded outcomes"/>
+        </div>
+        <div className="admin-panel">
+          <div className="admin-report-head"><div><h3>Client support pipeline</h3><p>Review the client's goals and requested services, download an optional CV, then update the case status and internal notes.</p></div><span>{filteredCareer.length} requests</span></div>
+          <Table headers={['Request / received','Client contact','Background','Career goals','Services requested','CV','Status / case notes']} empty={!filteredCareer.length?'No Makwande Careers requests have been submitted yet.' : null}>
+            {filteredCareer.map(a=><tr key={a.id}>
+              <td><strong>{a.reference}</strong><small>{dateTime(a.created_at)}</small><small>{a.location}</small></td>
+              <td><strong>{a.full_name}</strong><small>{a.email}</small><small>{a.phone}</small></td>
+              <td>{a.qualification||'Not supplied'}<small>{a.field_of_study||''}</small><small>{a.experience_level}</small></td>
+              <td><strong>{a.target_roles}</strong><small>Sector: {a.preferred_sectors||'Any / not specified'}</small><small>Location: {a.preferred_locations||'Not specified'}</small></td>
+              <td>{(Array.isArray(a.services)?a.services:[]).map((service,index)=><span className="admin-status" key={index}>{service}</span>)}{a.additional_notes&&<details className="admin-record-details"><summary>Client notes</summary><div><p>{a.additional_notes}</p></div></details>}</td>
+              <td>{a.cv_document_id?<button className="admin-link" onClick={()=>downloadFile('/api/admin/career-support/'+a.id+'/cv',a.cv_filename||'CV')}>Download CV <ArrowDownToLine size={13}/></button>:'Not attached'}</td>
+              <td>
+                <select value={a.status} onChange={e=>updateCareerRequest(a,e.target.value)}>
+                  <option value="new">New</option><option value="contacted">Contacted</option><option value="consultation_scheduled">Consultation scheduled</option><option value="awaiting_documents">Awaiting documents</option><option value="cv_review">CV review</option><option value="active_support">Active support</option><option value="paused">Paused</option><option value="placed">Placed</option><option value="closed">Closed</option>
+                </select>
+                <details className="admin-record-details"><summary>Internal case notes</summary><div><textarea value={notes[a.id]??a.reviewer_notes??''} rows="4" onChange={e=>setNotes({...notes,[a.id]:e.target.value})} placeholder="Record follow-up, application progress or next action."/><button className="admin-btn secondary small" onClick={()=>saveCareerNotes(a)}>Save notes</button></div></details>
+              </td>
+            </tr>)}
+          </Table>
+        </div>
+        <p className="admin-report-note">Client CVs contain personal information. Download only when needed for authorised career-support work and follow Makwande Careers' retention and access procedures. No employment outcome is guaranteed.</p>
       </section>}
 
       {tab==='careers'&&<section><SectionHeading eyebrow="CAREER SERVICES" title="Vacancies and applications" note="Review employer-submitted and centre-managed vacancies, then track candidates through the recruitment pipeline."/>
