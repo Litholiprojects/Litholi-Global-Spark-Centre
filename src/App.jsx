@@ -326,8 +326,8 @@ function PartnersSection(){
     {name:'eSTUDY', logo:'https://www.estudysa.co.za/wp-content/uploads/2023/11/social-share.png', href:'https://www.estudysa.co.za/', alt:'eSTUDY official brand artwork'},
     {name:'Training Force', logo:'https://www.clindz-careers.co.za/wp-content/uploads/2024/04/Training-force.jpg', href:'https://trainingforce.co.za/', alt:'Training Force logo'},
     {name:'Transcend', logo:'https://www.transcend.co.za/hs-fs/hubfs/Icons/Transcend%20Logo%20Web%20%28RGB%29.png?height=777&name=Transcend+Logo+Web+%28RGB%29.png&width=2350', href:'https://www.transcend.co.za/', alt:'Transcend official corporate logo'},
-    {name:'Makwande Careers', logo:'https://raw.githubusercontent.com/makwandecareer/makwande-careers-frontend/main/public/makwande-careers-logo-clean.svg', href:'https://www.makwandecareer.co.za/', alt:'Makwande Careers official logo'},
-    {name:'Makwande Chemicals', logo:'/images/makwande-chemicals-logo.webp', href:null, alt:'Makwande Chemicals logo supplied in the Makwande Group corporate banner'}
+    {name:'Makwande Careers', logo:'/images/makwande-careers-from-team-photo.webp', href:'https://www.makwandecareer.co.za/', alt:'Makwande Careers logo from the supplied Makwande team photograph'},
+    {name:'Makwande Chemicals', logo:'/images/makwande-chemicals-from-team-photo.webp', href:null, alt:'Makwande Chemicals logo from the supplied Makwande team photograph'}
   ];
   return <section className="partners-section" id="partners"><div className="container">
     <div className="partner-strip-heading"><strong>OUR STRATEGIC PARTNERS</strong><span>COLLABORATION IN PROGRESS</span></div>
@@ -348,9 +348,9 @@ function MakwandeBrandLockup(){
       <div className="mkw-brand-lockup" aria-label="Litholi Global Spark Centre, Makwande Careers and Makwande Chemicals">
         <div className="mkw-brand-mark litholi"><img src="/litholi-crest.svg" alt="Litholi Global Spark Centre crest"/><strong>LITHOLI GLOBAL</strong><small>SPARK CENTRE</small></div>
         <div className="mkw-brand-divider"></div>
-        <div className="mkw-brand-mark"><img src="https://raw.githubusercontent.com/makwandecareer/makwande-careers-frontend/main/public/makwande-careers-logo-clean.svg" alt="Makwande Careers logo"/></div>
+        <div className="mkw-brand-mark"><img src="/images/makwande-careers-from-team-photo.webp" alt="Makwande Careers logo"/></div>
         <div className="mkw-brand-divider"></div>
-        <div className="mkw-brand-mark"><img src="/images/makwande-chemicals-logo.webp" alt="Makwande Chemicals logo"/></div>
+        <div className="mkw-brand-mark"><img src="/images/makwande-chemicals-from-team-photo.webp" alt="Makwande Chemicals logo"/></div>
       </div>
     </div>
   </section>;
