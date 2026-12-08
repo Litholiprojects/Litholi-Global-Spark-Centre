@@ -451,3 +451,9 @@ p{font-size:inherit}
 .sector-credit{font-size:9px;letter-spacing:1.1px;font-weight:800;color:#8b6d38;margin:0 21px 12px}
 .photo-attribution-note{font-size:12px;line-height:1.7;color:var(--muted);margin:18px 0 0}
 @media(max-width:680px){.sector-photo{height:190px}.sector-credit{font-size:9px}}
+
+
+/* Uploaded Litholi training-photo collage: show each programme's own crop. */
+.sector-photo{position:relative;overflow:hidden}
+.sector-photo-tile{position:absolute;inset:0;background-size:300% 300%;background-repeat:no-repeat;transition:transform .35s ease}
+.sector-photo:hover .sector-photo-tile{transform:scale(1.035)}
