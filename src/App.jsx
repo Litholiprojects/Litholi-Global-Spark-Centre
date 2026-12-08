@@ -13,15 +13,15 @@ const callApi = async (path, options = {}, token = '') => {
 };
 
 const sectors = [
-  { title: 'Digital skills & technology', text: 'Computer practice, office productivity, digital research and IT foundations taught in a practical computer laboratory.', image: '/assets/images/digital-skills.webp', icon: BookOpen },
-  { title: 'Chemical engineering & manufacturing', text: 'Chemical manufacturing, detergent production, process operations, laboratory practice and quality control.', image: '/assets/images/chemical-manufacturing.webp', icon: Microscope },
-  { title: 'Construction & trades', text: 'Bricklaying, construction site practice, plumbing, welding, electrical and mechanical workshop foundations.', image: '/assets/images/construction-masonry.webp', icon: Wrench },
-  { title: 'Laboratory & quality practice', text: 'Supervised laboratory awareness, sampling, measurement, documentation and quality procedures.', image: '/assets/images/laboratory-practice.webp', icon: Microscope },
-  { title: 'Agriculture & agribusiness', text: 'Crop production, poultry, livestock, farm hygiene, biosecurity and agricultural enterprise.', image: '/assets/images/poultry-agriculture.webp', icon: Leaf },
-  { title: 'Textiles & creative skills', text: 'Sewing, garment construction, pattern making, textile production and embroidery.', image: '/assets/images/sewing-textiles.webp', icon: Sparkles },
-  { title: 'Safety & environment', text: 'Occupational health and safety awareness, risk assessment, emergency readiness and environmental practice.', image: '/assets/images/safety-training.webp', icon: ShieldCheck },
-  { title: 'Business & administration', text: 'Entrepreneurship, office administration, financial literacy and customer service.', image: '/assets/images/career-computer-lab.webp', icon: Building2 },
-  { title: 'Career & employability', text: 'CV development, LinkedIn, interview preparation, workplace readiness and graduate pathways.', image: '/assets/images/electrical-workshop.webp', icon: Users }
+  { title: 'Digital skills & technology', text: 'Computer practice, office productivity, digital research and IT foundations taught in a practical computer laboratory.', imagePosition: '0% 0%', icon: BookOpen },
+  { title: 'Chemical engineering & manufacturing', text: 'Chemical manufacturing, detergent production, process operations, laboratory practice and quality control.', imagePosition: '50% 0%', icon: Microscope },
+  { title: 'Construction & trades', text: 'Bricklaying, construction site practice, plumbing, welding, electrical and mechanical workshop foundations.', imagePosition: '0% 50%', icon: Wrench },
+  { title: 'Laboratory & quality practice', text: 'Supervised laboratory awareness, sampling, measurement, documentation and quality procedures.', imagePosition: '100% 0%', icon: Microscope },
+  { title: 'Agriculture & agribusiness', text: 'Crop production, poultry, livestock, farm hygiene, biosecurity and agricultural enterprise.', imagePosition: '100% 50%', icon: Leaf },
+  { title: 'Textiles & creative skills', text: 'Sewing, garment construction, pattern making, textile production and embroidery.', imagePosition: '0% 100%', icon: Sparkles },
+  { title: 'Safety & environment', text: 'Occupational health and safety awareness, risk assessment, emergency readiness and environmental practice.', imagePosition: '50% 100%', icon: ShieldCheck },
+  { title: 'Business & administration', text: 'Entrepreneurship, office administration, financial literacy and customer service.', imagePosition: '100% 100%', icon: Building2 },
+  { title: 'Career & employability', text: 'CV development, LinkedIn, interview preparation, workplace readiness and graduate pathways.', imagePosition: '100% 100%', icon: Users }
 ];
 const fallbackCourses = [
 ['Computer Practice Fundamentals','Digital Skills','Computer hardware, operating systems, typing, file management and internet safety.'],
@@ -209,7 +209,7 @@ function App() {
       <section className="section sectors-section">
         <div className="container">
           <div className="section-heading"><div><div className="eyebrow dark">WHAT WE DEVELOP</div><h2>Learning across <em>industries.</em></h2></div><button className="text-link" onClick={()=>goto('programmes')}>View all programmes <ArrowRight size={16}/></button></div>
-          <div className="sector-grid">{sectors.map((s,i)=>{const Icon=s.icon;return <article className="sector-card" key={s.title}><div className="sector-photo"><img src={s.image} alt={'Illustrative South African learner training in '+s.title} loading="lazy"/><span className="sector-number">0{i+1}</span></div><div className="sector-body"><div className="sector-icon"><Icon size={19}/></div><h3>{s.title}</h3><p>{s.text}</p><button onClick={()=>{setCategory(s.title==='Digital skills & technology'?'Digital Skills':s.title==='Engineering & manufacturing'?'Engineering and Manufacturing':s.title==='Construction & trades'?'Construction and Trades':s.title==='Safety & environment'?'Safety and Compliance':s.title==='Agriculture & agribusiness'?'Agriculture':s.title==='Textiles & creative skills'?'Textiles and Creative Skills':s.title==='Business & administration'?'Business and Administration':s.title==='Career & employability'?'Career Development':'Hospitality and Services');goto('programmes');}}>Explore area <ArrowUpRight size={14}/></button></div></article>;})}</div>
+          <div className="sector-grid">{sectors.map((s,i)=>{const Icon=s.icon;return <article className="sector-card" key={s.title}><div className="sector-photo"><div className="sector-image" role="img" aria-label={'South African learners practising '+s.title+' in branded Litholi training overalls'} style={{backgroundPosition:s.imagePosition}}/><span className="sector-number">0{i+1}</span></div><div className="sector-body"><div className="sector-icon"><Icon size={19}/></div><h3>{s.title}</h3><p>{s.text}</p><button onClick={()=>{setCategory(s.title==='Digital skills & technology'?'Digital Skills':s.title==='Engineering & manufacturing'?'Engineering and Manufacturing':s.title==='Construction & trades'?'Construction and Trades':s.title==='Safety & environment'?'Safety and Compliance':s.title==='Agriculture & agribusiness'?'Agriculture':s.title==='Textiles & creative skills'?'Textiles and Creative Skills':s.title==='Business & administration'?'Business and Administration':s.title==='Career & employability'?'Career Development':'Hospitality and Services');goto('programmes');}}>Explore area <ArrowUpRight size={14}/></button></div></article>;})}</div>
         </div>
       </section>
       <AccreditationNotice />
