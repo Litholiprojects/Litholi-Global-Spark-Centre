@@ -363,7 +363,7 @@ function FounderImpactSection(){
       <div className="founder-impact-kicker"><span></span> LEADERSHIP · REACH · OPPORTUNITY</div>
       <div className="founder-impact-grid">
         <div className="founder-impact-portrait">
-          <img src="/images/founder-makwande-gcora.webp" alt="Makwande Gcora, Founder and Director of Litholi Global Spark Centre" loading="lazy" decoding="async"/>
+          <img src="/images/founder-makwande-gcora-2026.webp" alt="Makwande Gcora wearing the Litholi Global Spark Academy crest, Founder and Director of Litholi Global Spark Centre" loading="eager" fetchPriority="high" decoding="async"/>
           <div className="founder-impact-portrait-label"><strong>MAKWANDE GCORA</strong><span>FOUNDER &amp; DIRECTOR</span></div>
         </div>
         <div className="founder-impact-content">
