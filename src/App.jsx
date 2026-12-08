@@ -13,16 +13,13 @@ const callApi = async (path, options = {}, token = '') => {
 };
 
 const sectors = [
-  { title: 'Digital skills & technology', text: 'Computer practice, office productivity, digital research and IT foundations taught in a practical learning environment.', position: '50% 100%', alt: 'AI-generated placeholder: Black South African young adults in navy Litholi-style overalls practising computer skills in a training laboratory.', icon: BookOpen },
-  { title: 'Chemical engineering & manufacturing', text: 'Chemical manufacturing, detergent production, process operations, laboratory practice and quality control.', image: '/images/litholi-training-placeholder-atlas.webp', position: '50% 0%', alt: 'AI-generated placeholder: Black South African young adult trainees in navy overalls learning beside industrial chemical mixing equipment.', icon: Microscope },
-  { title: 'Construction & trades', text: 'Bricklaying, construction site practice, plumbing, welding, electrical and mechanical workshop foundations.', image: '/images/litholi-training-placeholder-atlas.webp', position: '0% 50%', alt: 'AI-generated placeholder: Black South African young adult learners in navy overalls practising bricklaying and construction trades.', icon: Wrench },
-  { title: 'Laboratory & quality practice', text: 'Supervised laboratory awareness, sampling, measurement, documentation and quality procedures.', image: '/images/litholi-training-placeholder-atlas.webp', position: '100% 0%', alt: 'AI-generated placeholder: Black South African young adult trainees in navy overalls working with laboratory microscopes and glassware.', icon: Microscope },
-  { title: 'Agriculture & agribusiness', text: 'Crop production, poultry, livestock, farm hygiene, biosecurity and agricultural enterprise.', image: '/images/litholi-training-placeholder-atlas.webp', position: '100% 50%', alt: 'AI-generated placeholder: Black South African young adult learners in navy overalls undertaking practical agricultural training.', icon: Leaf },
-  { title: 'Textiles & creative skills', text: 'Sewing, garment construction, pattern making, textile production and embroidery.', image: '/images/litholi-training-placeholder-atlas.webp', position: '0% 100%', alt: 'AI-generated placeholder: Black South African young adult trainees in navy overalls learning sewing and garment construction.', icon: Sparkles },
-  { title: 'Safety & environment', text: 'Occupational health and safety awareness, risk assessment, emergency readiness and environmental practice.', image: '/images/litholi-training-placeholder-atlas.webp', position: '50% 50%', alt: 'AI-generated placeholder: Black South African young adult trainees in navy overalls learning welding and safe workshop practice.', icon: ShieldCheck },
-  { title: 'Business & administration', text: 'Entrepreneurship, office administration, financial literacy and customer service.', image: '/images/litholi-training-placeholder-atlas.webp', position: '50% 100%', alt: 'AI-generated placeholder: Black South African young adult learners in navy overalls using computers for business and office skills.', icon: Building2 },
-  { title: 'Career & employability', text: 'CV development, LinkedIn, interview preparation, workplace readiness and graduate pathways.', image: '/images/litholi-training-placeholder-atlas.webp', position: '0% 0%', alt: 'AI-generated placeholder: A group of Black South African young adult learners in coordinated navy Litholi-style training overalls.', icon: Users },
-  { title: 'Mechanical & industrial maintenance', text: 'Mechanical workshop practice, equipment maintenance awareness, basic mechanical systems and industrial operations.', image: '/images/litholi-training-placeholder-atlas.webp', position: '100% 100%', alt: 'AI-generated placeholder: Black South African young adult trainees in navy overalls learning mechanical maintenance on industrial equipment.', icon: Wrench }
+  { title: 'Engineering & Technical Training', category: 'Engineering and Manufacturing', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Artisans_in_training.jpg?width=1800', alt: 'South African artisans undertaking practical mechanical and engineering training in a workshop.', credit: 'Msizwembuyazi · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Artisans_in_training.jpg', position: 'center 45%' },
+  { title: 'Chemical Manufacturing & Laboratory Skills', category: 'Engineering and Manufacturing', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lab_technician_looking_through_the_microscope.jpg?width=1800', alt: 'A laboratory technician using a microscope in a professional laboratory.', credit: 'Shixart1985 · CC BY 2.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Lab_technician_looking_through_the_microscope.jpg', position: 'center 45%' },
+  { title: 'Construction, Plumbing & Bricklaying', category: 'Construction and Trades', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bricklaying_Craft_in_Action.jpg?width=1800', alt: 'A tradesperson undertaking practical bricklaying work on a construction site.', credit: 'NiferO · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Bricklaying_Craft_in_Action.jpg', position: 'center 50%' },
+  { title: 'Welding & Fabrication', category: 'Construction and Trades', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Factory_worker_welding_mesh.jpg?width=1800', alt: 'A factory worker completing welding and metal fabrication work with protective equipment.', credit: 'GlynD · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Factory_worker_welding_mesh.jpg', position: 'center 48%' },
+  { title: 'Agriculture & Poultry Farming', category: 'Agriculture', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Explaining_farming_practices_for_rural_development.jpg?width=1800', alt: 'Agriculture learners and an extension officer discussing farming practices in South Africa.', credit: 'Bianca Lawrence53 · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Explaining_farming_practices_for_rural_development.jpg', position: 'center 44%' },
+  { title: 'Sewing, Clothing & Embroidery', category: 'Textiles and Creative Skills', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Azama_Tailoring_Training_Students.jpg?width=1800', alt: 'Learners developing tailoring and sewing skills at a training centre.', credit: 'SadiqY56 · CC BY-SA 4.0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Azama_Tailoring_Training_Students.jpg', position: 'center 45%' },
+  { title: 'Computer & Digital Skills', category: 'Digital Skills', image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Computer_litaracy.jpg?width=1800', alt: 'Learners practising computer literacy and digital skills on desktop computers.', credit: 'Benitta2025 · CC0', creditUrl: 'https://commons.wikimedia.org/wiki/File:Computer_litaracy.jpg', position: 'center 45%' }
 ];
 const fallbackCourses = [
 ['Computer Practice Fundamentals','Digital Skills','Computer hardware, operating systems, typing, file management and internet safety.'],
@@ -184,9 +181,12 @@ function App() {
         <nav className={mobileOpen?'nav-links open':'nav-links'}>
           <button onClick={()=>goto('home')} className={page==='home'?'active':''}>Home</button>
           <button onClick={()=>goto('programmes')} className={page==='programmes'?'active':''}>Programmes</button>
+          <button onClick={()=>goto('admissions')} className={page==='admissions'?'active':''}>Admissions</button>
           <button onClick={()=>goto('bursaries')} className={page==='bursaries'?'active':''}>Bursaries</button>
-          <button onClick={()=>goto('about')} className={page==='about'?'active':''}>About</button>
-          <button onClick={()=>goto('verify')} className={page==='verify'?'active':''}>Verify certificate</button><button onClick={()=>goto('privacy')} className={page==='privacy'?'active':''}>Privacy</button>
+          <button onClick={()=>{document.getElementById('partners')?.scrollIntoView({behavior:'smooth'});setMobileOpen(false);}}>Partners</button>
+          <button onClick={()=>goto('about')} className={page==='about'?'active':''}>About Us</button>
+          <a className="nav-contact" href="https://wa.me/27774573727" target="_blank" rel="noopener noreferrer">WhatsApp 077 457 3727</a>
+          <button className="nav-apply" onClick={()=>goto('admissions')}>Apply Now</button>
           <button className="nav-portal" onClick={()=>goto(user?'portal':'login')}>{user?'My portal':'Student portal'} <ArrowUpRight size={15}/></button>
         </nav>
       </div>
@@ -196,33 +196,40 @@ function App() {
 
     {page==='home'&&<main>
       <section className="hero">
-        <div className="hero-image" aria-hidden="true"></div><div className="hero-photo-placeholder">AI-GENERATED PLACEHOLDER · REPLACE WITH REAL LITHOLI LEARNER PHOTO</div>
+        <div className="hero-image" aria-hidden="true"></div>
         <div className="container hero-content">
-          <div className="eyebrow"><span></span> ESTABLISHED 2022 · EASTERN CAPE</div>
-          <h1>We are building<br/><em>manpower in Engcobo.</em></h1>
-          <p className="hero-copy">From Engcobo, Eastern Cape, we are strengthening practical skills and contributing to national skills development across South Africa.</p>
-          <p className="hero-tagline">Sizisa Intuthuko Emakhaya</p>
-          <div className="hero-actions"><button className="btn btn-gold" onClick={()=>goto('programmes')}>Explore programmes <ArrowRight size={17}/></button><button className="btn btn-outline-light" onClick={()=>goto('admissions')}>Apply to study</button></div>
-          <div className="hero-foot"><span><MapPinText/> Kwa Sandile, Tozane, Engcobo</span><span>01 / 09 — Learning divisions</span></div>
-        </div>
-        <div className="hero-side-note">LEARNING · PRACTICE · PROGRESS</div>
-      </section>
-
-      <section className="intro-band">
-        <div className="container intro-grid">
-          <div><div className="eyebrow dark">A CENTRE FOR POSSIBILITY</div><h2>Rooted in community.<br/><em>Connected to opportunity.</em></h2></div>
-          <p>Litholi Global Spark Centre is being developed in Engcobo, Eastern Cape, to build local manpower and contribute to national skills development across South Africa. Sizisa Intuthuko Emakhaya — developing skills, strengthening communities and opening pathways to opportunity.</p>
-        </div>
-      </section>
-      <section className="section sectors-section">
-        <div className="container">
-          <div className="section-heading"><div><div className="eyebrow dark">WHAT WE DEVELOP</div><h2>Learning across <em>industries.</em></h2></div><button className="text-link" onClick={()=>goto('programmes')}>View all programmes <ArrowRight size={16}/></button></div>
-          <div className="sector-grid">{sectors.map((s,i)=>{const Icon=s.icon;return <article className="sector-card" key={s.title}><div className="sector-photo"><div className="sector-photo-image" role="img" aria-label={s.alt} style={{backgroundImage:'var(--litholi-placeholder-atlas, linear-gradient(135deg,#0b2852,#71869a))',backgroundSize:'300% 300%',backgroundPosition:s.position}}/><span className="sector-number">0{i+1}</span><span className="photo-placeholder-badge">AI IMAGE PLACEHOLDER</span></div><div className="sector-body"><div className="sector-icon"><Icon size={19}/></div><h3>{s.title}</h3><p>{s.text}</p><span className="placeholder-caption">AI-GENERATED PHOTO PLACEHOLDER</span><button onClick={()=>{setCategory(s.title==='Digital skills & technology'?'Digital Skills':s.title==='Engineering & manufacturing'?'Engineering and Manufacturing':s.title==='Construction & trades'?'Construction and Trades':s.title==='Safety & environment'?'Safety and Compliance':s.title==='Agriculture & agribusiness'?'Agriculture':s.title==='Textiles & creative skills'?'Textiles and Creative Skills':s.title==='Business & administration'?'Business and Administration':s.title==='Career & employability'?'Career Development':'Hospitality and Services');goto('programmes');}}>Explore area <ArrowUpRight size={14}/></button></div></article>;})}</div>
-          <p className="photo-disclaimer">AI-GENERATED PHOTO PLACEHOLDERS: These images are temporary visual references created to show the training environments planned for Litholi. They are not actual Litholi learners, staff or facilities. Replace them with approved photographs of your own learners wearing the official Litholi crest on their overalls, with the real equipment, machinery, laboratories and workspaces visible.</p>
+          <div className="eyebrow"><span></span> LITHOLI GLOBAL SPARK CENTRE</div>
+          <h1>We are Building<br/><em>Man Power Engcobo</em></h1>
+          <p className="hero-copy">at Eastern Cape and National Skills Development in South Africa</p>
+          <p className="hero-tagline">( Sizisa Intuthuko Emakhaya )</p>
+          <div className="hero-pillars">
+            <span><GraduationCap size={27}/>Skills<br/>Training</span>
+            <span><Users size={27}/>Youth<br/>Empowerment</span>
+            <span><Building2 size={27}/>Job<br/>Creation</span>
+            <span><ShieldCheck size={27}/>National Skills<br/>Development</span>
+            <span><Leaf size={27}/>Rural Economic<br/>Growth</span>
+          </div>
+          <div className="hero-actions">
+            <button className="btn btn-gold" onClick={()=>goto('admissions')}>Apply for Training <ArrowRight size={17}/></button>
+            <button className="btn btn-outline-light" onClick={()=>goto('programmes')}>View Programmes <ArrowRight size={17}/></button>
+          </div>
+          <div className="hero-foot"><span><MapPinText/> Kwa Sandile, Tozane, Engcobo</span><span>Eastern Cape · South Africa</span></div>
         </div>
       </section>
       <AccreditationNotice />
       <PartnersSection />
+      <section className="section sectors-section">
+        <div className="container">
+          <div className="programmes-heading"><div className="eyebrow dark">SKILLS · TRAINING · EMPLOYMENT</div><h2>Our Training Programmes</h2></div>
+          <div className="sector-grid">{sectors.map((sector,index)=><article className="sector-card" key={sector.title}>
+            <div className="sector-photo"><img src={sector.image} alt={sector.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer"/></div>
+            <div className="sector-caption"><span>0{index+1}</span><h3>{sector.title}</h3></div>
+            <div className="sector-credit"><a href={sector.creditUrl} target="_blank" rel="noopener noreferrer">Photo: {sector.credit}</a></div>
+            <button className="sector-explore" onClick={()=>{setCategory(sector.category);goto('programmes');}}>Explore programme <ArrowUpRight size={13}/></button>
+          </article>)}</div>
+          <p className="photo-attribution-note">Photography is credited to its original creators and linked to the relevant licence. Images show South African training and work environments; they are not presented as photographs of Litholi learners or Litholi facilities.</p>
+        </div>
+      </section>
       <section className="bursary-feature">
         <div className="container bursary-feature-grid">
           <div><div className="eyebrow light">ACCESS TO EDUCATION</div><h2>Funding should not<br/>be the end of a <em>dream.</em></h2><p>Find bursary and scholarship opportunities published by verified funding providers. Check the eligibility requirements and closing dates before applying.</p><button className="btn btn-gold" onClick={()=>goto('bursaries')}>Explore funding opportunities <ArrowRight size={17}/></button></div>
@@ -306,18 +313,28 @@ function App() {
 }
 
 function AccreditationNotice(){
-  return <section className="accreditation-section"><div className="container accreditation-layout"><div><div className="eyebrow dark">QUALITY AND PROVIDER REGISTRATION</div><h2>Building a responsible <em>learning institution.</em></h2></div><div className="accreditation-copy"><p>Litholi Global Spark Centre is currently pursuing provider registration and the relevant recognition processes with the Quality Council for Trades and Occupations (QCTO), relevant Sector Education and Training Authorities (SETAs), and the Chemical Industries Education and Training Authority (CHIETA).</p><p><strong>Transparency notice:</strong> Formal accreditation and provider approval are not yet confirmed. Programme outlines on this website must not be interpreted as accredited qualifications unless and until the relevant authority has issued written approval for the specific programme.</p><div className="authority-tags"><span>QCTO</span><span>Relevant SETAs</span><span>CHIETA</span></div></div></div></section>;
+  return <section className="accreditation-section"><div className="container accreditation-strip">
+    <div className="accreditation-title"><span className="accreditation-seal"><ShieldCheck size={25}/></span><div><strong>ACCREDITATION STATUS</strong><small>Registration and accreditation processes are underway.</small></div></div>
+    <div className="accreditation-copy"><p>Provider registration is currently being pursued with the <strong>QCTO, relevant SETAs and CHIETA</strong>. Programme-specific accreditation and approvals are not yet confirmed.</p></div>
+    <div className="authority-tags"><span>QCTO</span><span>SETA</span><span>CHIETA</span></div>
+  </div></section>;
 }
 function PartnersSection(){
   const partners=[
-    ['Chartell Solutions','Intended collaboration in training support and service delivery.'],
-    ['Estudy','Potential digital learning and education support collaboration.'],
-    ['Training Force','Potential learner development and workplace exposure collaboration.'],
-    ['Transcend','Potential skills development and learner pathway collaboration.'],
-    ['Makwande Careers','Career guidance, CV development, professional visibility and employment readiness.'],
-    ['Makwande Chemicals','Chemical manufacturing exposure and industry-linked practical learning opportunities.']
+    {name:'Chartell Solutions', logo:null, href:null, alt:'Chartell Solutions wordmark'},
+    {name:'eSTUDY', logo:'https://www.estudysa.co.za/wp-content/uploads/2023/11/social-share.png', href:'https://www.estudysa.co.za/', alt:'eSTUDY official brand artwork'},
+    {name:'Training Force', logo:'https://www.clindz-careers.co.za/wp-content/uploads/2024/04/Training-force.jpg', href:'https://trainingforce.co.za/', alt:'Training Force logo'},
+    {name:'Transcend', logo:'https://www.transcend.co.za/hs-fs/hubfs/Icons/Transcend%20Logo%20Web%20%28RGB%29.png?height=777&name=Transcend+Logo+Web+%28RGB%29.png&width=2350', href:'https://www.transcend.co.za/', alt:'Transcend official corporate logo'},
+    {name:'Makwande Careers', logo:'https://raw.githubusercontent.com/makwandecareer/makwande-careers-frontend/main/public/makwande-careers-logo-clean.svg', href:'https://www.makwandecareer.co.za/', alt:'Makwande Careers official logo'},
+    {name:'Makwande Chemicals', logo:'/images/makwande-chemicals-logo.webp', href:null, alt:'Makwande Chemicals logo supplied in the Makwande Group corporate banner'}
   ];
-  return <section className="partners-section"><div className="container"><div className="section-heading"><div><div className="eyebrow dark">COLLABORATION ECOSYSTEM</div><h2>Connected to <em>opportunity.</em></h2></div><p className="heading-note">Organisations we aim to work alongside as the Centre develops its programmes and learner pathways.</p></div><div className="partners-grid">{partners.map(([name,description])=><article className="partner-card" key={name}><span className="partner-mark">{name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}</span><div><h3>{name}</h3><p>{description}</p></div></article>)}</div><p className="partner-disclaimer">The organisations shown form part of the Centre's intended collaboration ecosystem. Any partnership, sponsorship, referral, programme delivery or placement arrangement is subject to formal agreement and confirmed scope; their appearance here does not by itself represent an endorsement or signed partnership.</p></div></section>;
+  return <section className="partners-section" id="partners"><div className="container">
+    <div className="partner-strip-heading"><strong>OUR STRATEGIC PARTNERS</strong><span>COLLABORATION IN PROGRESS</span></div>
+    <div className="partner-logo-strip">{partners.map((partner)=><div className="partner-logo-item" key={partner.name}>
+      {partner.href?<a href={partner.href} target="_blank" rel="noopener noreferrer" aria-label={partner.name}>{partner.logo?<img src={partner.logo} alt={partner.alt} loading="lazy" decoding="async"/>:<span className="partner-wordmark">{partner.name}</span>}</a>:<>{partner.logo?<img src={partner.logo} alt={partner.alt} loading="lazy" decoding="async"/>:<span className="partner-wordmark">{partner.name}</span>}</>}
+    </div>)}</div>
+    <p className="partner-disclaimer">Organisations shown are part of the Centre's intended collaboration ecosystem. Any partnership, sponsorship, referral, programme delivery or placement arrangement remains subject to the relevant formal agreement and confirmed scope.</p>
+  </div></section>;
 }
 function PageHero({label,title,text}){return <section className="page-hero"><div className="container"><div className="eyebrow light">{label}</div><h1>{title}</h1><p>{text}</p></div></section>;}
 function Field({label,name,type='text',required=false,placeholder='',defaultValue}){return <label className="field">{label}<input name={name} type={type} required={required} placeholder={placeholder} defaultValue={defaultValue}/></label>;}
