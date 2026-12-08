@@ -335,12 +335,13 @@ function PartnersSection(){
     {name:'Makwande Chemicals', logo:'/images/makwande-chemicals-from-team-photo.webp', href:null, alt:'Makwande Chemicals logo from the supplied Makwande team photograph'},
     {name:'Chemin', logo:'/images/chemin-official-logo.webp', href:'https://www.chemin.co.za/', alt:'Official Chemin logo — South African Chemical Technology Incubator'},
     {name:'ECDC', logo:'https://cisp.cachefly.net/assets/articles/images/resized/0001170898_resized_slide1.jpeg', href:'https://www.ecdc.co.za/', alt:'Eastern Cape Development Corporation official corporate emblem'},
-    {name:'Eastern Cape Department of Education', logo:'https://www.ecdoe.gov.za/assets/img/logos/growth-logo.png', href:'https://www.ecdoe.gov.za/', alt:'Eastern Cape Department of Education official Building Blocks for Growth logo'}
+    {name:'Eastern Cape Department of Education', logo:'https://www.ecdoe.gov.za/assets/img/logos/growth-logo.png', href:'https://www.ecdoe.gov.za/', alt:'Eastern Cape Department of Education official Building Blocks for Growth logo'},
+    {name:'CAPACITI', logo:null, href:'https://capaciti.org.za/', descriptor:'INTERNSHIP & TALENT SUPPORT', alt:'CAPACITI wordmark'}
   ];
   return <section className="partners-section" id="partners"><div className="container">
     <div className="partner-strip-heading"><strong>OUR PARTNERS &amp; INSTITUTIONAL STAKEHOLDERS</strong><span>BUILDING SKILLS &amp; OPPORTUNITY</span></div>
     <div className="partner-logo-strip">{partners.map((partner)=><div className="partner-logo-item" key={partner.name}>
-      {partner.href?<a href={partner.href} target="_blank" rel="noopener noreferrer" aria-label={partner.name}>{partner.logo?<img src={partner.logo} alt={partner.alt} loading="lazy" decoding="async"/>:<span className="partner-wordmark">{partner.name}</span>}</a>:<>{partner.logo?<img src={partner.logo} alt={partner.alt} loading="lazy" decoding="async"/>:<span className="partner-wordmark">{partner.name}</span>}</>}
+      {partner.href?<a href={partner.href} target="_blank" rel="noopener noreferrer" aria-label={partner.name}>{partner.logo?<img src={partner.logo} alt={partner.alt} loading="lazy" decoding="async"/>:<span className={partner.descriptor?'partner-wordmark partner-wordmark-with-caption':'partner-wordmark'}>{partner.name}{partner.descriptor&&<small>{partner.descriptor}</small>}</span>}</a>:<>{partner.logo?<img src={partner.logo} alt={partner.alt} loading="lazy" decoding="async"/>:<span className={partner.descriptor?'partner-wordmark partner-wordmark-with-caption':'partner-wordmark'}>{partner.name}{partner.descriptor&&<small>{partner.descriptor}</small>}</span>}</>}
     </div>)}</div>
     <p className="partner-disclaimer">Organisations shown are part of the Centre's intended collaboration ecosystem. Any partnership, sponsorship, referral, programme delivery or placement arrangement remains subject to the relevant formal agreement and confirmed scope.</p>
   </div></section>;
