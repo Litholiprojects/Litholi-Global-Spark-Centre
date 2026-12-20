@@ -142,6 +142,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const [employers,setEmployers]=useState([]);
   const [announcements,setAnnouncements]=useState([]);
   const [users,setUsers]=useState([]);
+  const [newAdmin,setNewAdmin]=useState({full_name:'',email:'',phone:'',password:''});
   const [auditLogs,setAuditLogs]=useState([]);
   const [selectedSession,setSelectedSession]=useState('');
   const [selectedAssessment,setSelectedAssessment]=useState('');
@@ -498,6 +499,15 @@ export default function AdminDashboard({data,token,onNotice,role}) {
       </section>}
 
       {tab==='people'&&<section><SectionHeading eyebrow="PEOPLE & ACCESS CONTROL" title="Staff and account administration" note="Assign roles only after confirming the person's identity and responsibilities. Deactivate access when staff leave."/>
+        <div className="admin-panel"><h3>Add an administrator</h3><p>Create a separate administrator login. The new administrator will use the email and password entered below to sign in.</p>
+          <form className="admin-form-grid" onSubmit={e=>{e.preventDefault();action(async()=>{await adminApi('/api/admin/users',{method:'POST',body:JSON.stringify({...newAdmin,role:'administrator'})},token);setNewAdmin({full_name:'',email:'',phone:'',password:''});},'Administrator account created.');}}>
+            <Field label="Full name *"><input required minLength="2" maxLength="120" value={newAdmin.full_name} onChange={e=>setNewAdmin({...newAdmin,full_name:e.target.value})}/></Field>
+            <Field label="Email address *"><input required type="email" value={newAdmin.email} onChange={e=>setNewAdmin({...newAdmin,email:e.target.value})}/></Field>
+            <Field label="Phone"><input value={newAdmin.phone} onChange={e=>setNewAdmin({...newAdmin,phone:e.target.value})}/></Field>
+            <Field label="Temporary / initial password *"><input required type="password" minLength="12" maxLength="128" autoComplete="new-password" value={newAdmin.password} onChange={e=>setNewAdmin({...newAdmin,password:e.target.value})}/></Field>
+            <div className="wide"><button className="admin-btn primary" disabled={busy}>Create administrator account</button></div>
+          </form>
+        </div>
         <Table headers={['Name','Email','Phone','Current role','Role assignment','Account status','Action']} empty={!users.length?'No accounts have been created.':null}>
           {users.map(u=><tr key={u.id}><td>{u.full_name}</td><td>{u.email}</td><td>{u.phone||'—'}</td><td><Status value={u.role}/></td><td><select value={u.role} onChange={e=>updateUser(u,{role:e.target.value})}><option value="student">Student</option><option value="facilitator">Facilitator</option><option value="assessor">Assessor</option><option value="finance">Finance</option><option value="employer">Employer</option><option value="administrator">Administrator</option></select></td><td><Status value={u.is_active?'active':'inactive'}/></td><td><button className="admin-btn secondary small" onClick={()=>updateUser(u,{is_active:!u.is_active})}>{u.is_active?'Deactivate':'Reactivate'}</button></td></tr>)}
         </Table>
