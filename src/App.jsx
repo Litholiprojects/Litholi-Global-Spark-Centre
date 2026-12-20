@@ -232,7 +232,9 @@ function App() {
           <button onClick={()=>goto('about')} className={page==='about'?'active':''}>About Us</button>
           <a className="nav-contact" href="https://wa.me/27774573727" target="_blank" rel="noopener noreferrer">WhatsApp 077 457 3727</a>
           <button className="nav-apply" onClick={()=>goto('admissions')}>Apply Now</button>
-          <button className="nav-portal" onClick={()=>goto(user?'portal':'login')}>{user&&user.role!=='student'&&user.role!=='employer'?'Administration portal':user?'My portal':'Student portal'} <ArrowUpRight size={15}/></button>
+          {user?.role==='administrator'&&<button className="nav-portal" onClick={()=>goto('portal')}>Administration portal <ArrowUpRight size={15}/></button>}
+          {user&&user.role!=='administrator'&&<button className="nav-portal" onClick={()=>goto('portal')}>{user.role==='student'?'My student portal':'My portal'} <ArrowUpRight size={15}/></button>}
+          {!user&&<button className="nav-portal" onClick={()=>goto('login')}>Student portal <ArrowUpRight size={15}/></button>}
         </nav>
       </div>
     </header>
