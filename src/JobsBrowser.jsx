@@ -20,6 +20,7 @@ export default function JobsBrowser() {
   const [loading,setLoading] = useState(false);
   const [error,setError] = useState('');
   const [searched,setSearched] = useState(false);
+  const [total,setTotal] = useState(0);
 
   const searchJobs = async (event) => {
     event?.preventDefault();
@@ -30,15 +31,21 @@ export default function JobsBrowser() {
       if(province!=='All provinces') params.set('location',province);
       // Keep the upstream Makwande feed intact; industry labels here are display filters only.
       if(workplace!=='all') params.set('workplace',workplace);
-      const response = await fetch(JOBS_API+'/api/careers/jobs?'+params.toString(),{headers:{Accept:'application/json'}});
+      const controller = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(),30000);
+      let response;
+      try { response = await fetch(JOBS_API+'/api/careers/jobs?'+params.toString(),{headers:{Accept:'application/json'},signal:controller.signal}); }
+      finally { clearTimeout(timeout); }
       const data = await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.error || 'Jobs are temporarily unavailable.');
       setJobs(Array.isArray(data.jobs)?data.jobs:[]);
+      setTotal(Number(data.count ?? (Array.isArray(data.jobs)?data.jobs.length:0)));
       setSources(Array.isArray(data.configured_sources)?data.configured_sources:[]);
       setSearched(true);
     } catch (e) {
       setError(e.message || 'Unable to load vacancies right now.');
-      setJobs([]);
+      setJobs([]); setTotal(0);
+      if (e.name === 'AbortError') setError('The live Makwande Careers feed took too long to respond. Please refresh and try again.');
     } finally { setLoading(false); }
   };
 
@@ -58,18 +65,18 @@ export default function JobsBrowser() {
         <label><span>Work arrangement</span><select value={workplace} onChange={e=>setWorkplace(e.target.value)}><option value="all">All arrangements</option><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
         <button className="jobs-search-button" type="submit" disabled={loading}>{loading?<RefreshCw size={17} className="jobs-spin"/>:<Search size={17}/>} {loading?'Searching…':'Search jobs'}</button>
       </form>
-      <div className="jobs-results-head"><div><strong>{searched?jobs.length:'—'} opportunities</strong><span>Live Makwande Careers feed · Original vacancy links</span></div><button type="button" onClick={()=>searchJobs()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+      <div className="jobs-results-head"><div><strong>{searched?total:'—'} opportunities</strong><span>Live Makwande Careers feed · Original vacancy links</span></div><button type="button" onClick={()=>searchJobs()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
       {error&&<div className="jobs-error" role="status">{error}{error.toLowerCase().includes('not configured')&&<span> The Makwande API address still needs to be configured on the Litholi API service.</span>}</div>}
       {!error&&searched&&jobs.length===0&&<div className="jobs-empty">No matching vacancies were returned. Try another keyword, province or industry.</div>}
       <div className="jobs-results-grid">{jobs.map((job,index)=>{
-        const link=job.url||job.source_url||job.application_url;
+        const link=job.external_url||job.url||job.source_url||job.application_url;
         return <article className="jobs-result-card" key={job.id||job.job_id||link||index}>
           <div className="jobs-card-top"><span>{job.source||job.source_name||'Makwande Careers feed'}</span><span>{job.workplace_type||job.employment_type||'Opportunity'}</span></div>
           <h3>{job.title||'Vacancy'}</h3><strong className="jobs-company">{job.company_name||job.company||job.employer_name||'Employer not specified'}</strong>
           <div className="jobs-location"><MapPin size={14}/>{job.location||'South Africa'}</div>
-          {job.salary_min||job.salary_max?<div className="jobs-salary">{money(job.salary_min)}{job.salary_min&&job.salary_max?' – ':''}{money(job.salary_max)}</div>:null}
+          {job.salary_display?<div className="jobs-salary">{job.salary_display}</div>:job.salary_min!=null||job.salary_max!=null?<div className="jobs-salary">{money(job.salary_min)}{job.salary_min!=null&&job.salary_max!=null?' – ':''}{money(job.salary_max)} {job.salary_currency||''} {job.salary_period||''}</div>:null}
           <p>{String(job.description||job.summary||'View the employer listing for the full vacancy description.').replace(/<[^>]*>/g,' ').slice(0,260)}</p>
-          <div className="jobs-card-bottom"><small>{job.created_at?new Date(job.created_at).toLocaleDateString('en-ZA'):'Check employer listing for dates'}</small>{link?<a href={link} target="_blank" rel="noopener noreferrer">View vacancy <ArrowUpRight size={15}/></a>:<span>Application link unavailable</span>}</div>
+          <div className="jobs-card-bottom"><small>{(job.published_at||job.created_at)?new Date(job.published_at||job.created_at).toLocaleDateString('en-ZA'):'Check employer listing for dates'}</small>{link?<a href={link} target="_blank" rel="noopener noreferrer">View vacancy <ArrowUpRight size={15}/></a>:<span>Application link unavailable</span>}</div>
         </article>;
       })}</div>
       {sources.length>0&&<p className="jobs-source-note">Connected sources: {sources.join(' · ')}. Vacancies remain subject to the original employer's availability and closing date.</p>}
