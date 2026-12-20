@@ -5,6 +5,8 @@ import './jobs-browser.css';
 const PROVINCES = ['All provinces','Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','Northern Cape','North West','Western Cape'];
 const SECTORS = ['All sectors','Engineering and Manufacturing','Construction and Trades','Mining','Chemical and Process','Agriculture','Healthcare','Information Technology','Finance and Administration','Education and Training','Logistics and Transport','Hospitality and Tourism','Security and Safety','General'];
 
+const JOBS_API = (import.meta.env.VITE_API_URL || 'https://litholi-platform-api-o8br.onrender.com').replace(/\\/$/, '');
+
 const money = value => value == null ? '' : new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR',maximumFractionDigits:0}).format(Number(value));
 
 export default function JobsBrowser() {
@@ -22,12 +24,12 @@ export default function JobsBrowser() {
     event?.preventDefault();
     setLoading(true); setError('');
     try {
-      const params = new URLSearchParams({country:'za',page:'1',limit:'100',fast:'true'});
+      const params = new URLSearchParams({country:'za',page:'1',limit:'500',fast:'true'});
       if(query.trim()) params.set('search',query.trim());
       if(province!=='All provinces') params.set('location',province);
-      if(sector!=='All sectors') params.set('sector',sector);
+      // Keep the upstream Makwande feed intact; industry labels here are display filters only.
       if(workplace!=='all') params.set('workplace',workplace);
-      const response = await fetch('/api/careers/jobs?'+params.toString(),{headers:{Accept:'application/json'}});
+      const response = await fetch(JOBS_API+'/api/careers/jobs?'+params.toString(),{headers:{Accept:'application/json'}});
       const data = await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.error || 'Jobs are temporarily unavailable.');
       setJobs(Array.isArray(data.jobs)?data.jobs:[]);
@@ -45,8 +47,8 @@ export default function JobsBrowser() {
     <div className="container">
       <div className="jobs-browser-heading">
         <div><span className="eyebrow dark">LITHOLI × MAKWANDE CAREERS</span><h2>Find your next <em>opportunity.</em></h2>
-        <p>Search South African vacancies, internships, graduate programmes and learnership opportunities from connected job sources.</p></div>
-        <div className="jobs-browser-mark"><BriefcaseBusiness size={28}/><span>CAREER OPPORTUNITIES<br/>SOUTH AFRICA</span></div>
+        <p>Search Live vacancies supplied by Makwande Careers. Listings retain their original employer details and application destinations.</p></div>
+        <div className="jobs-browser-mark"><BriefcaseBusiness size={28}/><span>LIVE JOBS<br/>MAKWANDE CAREERS</span></div>
       </div>
       <form className="jobs-search-panel" onSubmit={searchJobs}>
         <label className="jobs-keyword"><span>Job title or keyword</span><div><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Chemical technician, learnership, graduate"/></div></label>
@@ -55,7 +57,7 @@ export default function JobsBrowser() {
         <label><span>Work arrangement</span><select value={workplace} onChange={e=>setWorkplace(e.target.value)}><option value="all">All arrangements</option><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
         <button className="jobs-search-button" type="submit" disabled={loading}>{loading?<RefreshCw size={17} className="jobs-spin"/>:<Search size={17}/>} {loading?'Searching…':'Search jobs'}</button>
       </form>
-      <div className="jobs-results-head"><div><strong>{searched?jobs.length:'—'} opportunities</strong><span>South Africa · ZAR · External vacancies</span></div><button type="button" onClick={()=>searchJobs()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+      <div className="jobs-results-head"><div><strong>{searched?jobs.length:'—'} opportunities</strong><span>Live Makwande Careers feed · Original vacancy links</span></div><button type="button" onClick={()=>searchJobs()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
       {error&&<div className="jobs-error" role="status">{error}{error.toLowerCase().includes('not configured')&&<span> The Makwande API address still needs to be configured on the Litholi API service.</span>}</div>}
       {!error&&searched&&jobs.length===0&&<div className="jobs-empty">No matching vacancies were returned. Try another keyword, province or industry.</div>}
       <div className="jobs-results-grid">{jobs.map((job,index)=>{
