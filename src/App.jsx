@@ -109,7 +109,12 @@ function App() {
   useEffect(()=>{loadPublic();},[]);
   useEffect(()=>{
     if(!token){setUser(null);return;}
-    callApi('/api/auth/me',{},token).then(r=>setUser(r.user)).catch(()=>{localStorage.removeItem('litholi_token');setToken('');setUser(null);});
+    callApi('/api/auth/me',{},token).then(r=>{
+      if(adminLogin && r.user.role!=='administrator'){
+        localStorage.removeItem('litholi_token');setToken('');setUser(null);setPage('login');setNotice('Access denied. This sign-in is reserved for authorised administrators.');return;
+      }
+      setUser(r.user);
+    }).catch(()=>{localStorage.removeItem('litholi_token');setToken('');setUser(null);});
   },[token]);
   useEffect(()=>{
     if(!user)return;
