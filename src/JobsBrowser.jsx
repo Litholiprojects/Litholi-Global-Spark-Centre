@@ -5,7 +5,8 @@ import './jobs-browser.css';
 const PROVINCES = ['All provinces','Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','Northern Cape','North West','Western Cape'];
 const SECTORS = ['All sectors','Engineering and Manufacturing','Construction and Trades','Mining','Chemical and Process','Agriculture','Healthcare','Information Technology','Finance and Administration','Education and Training','Logistics and Transport','Hospitality and Tourism','Security and Safety','General'];
 
-const JOBS_API = (import.meta.env.VITE_API_URL || 'https://litholi-platform-api-o8br.onrender.com').replace(/\\/$/, '');
+const JOBS_API_RAW = import.meta.env.VITE_API_URL || 'https://litholi-platform-api-o8br.onrender.com';
+const JOBS_API = JOBS_API_RAW.endsWith('/') ? JOBS_API_RAW.slice(0, -1) : JOBS_API_RAW;
 
 const money = value => value == null ? '' : new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR',maximumFractionDigits:0}).format(Number(value));
 
