@@ -22,11 +22,12 @@ export default function JobsBrowser() {
   const [searched,setSearched] = useState(false);
   const [total,setTotal] = useState(0);
 
-  const searchJobs = async (event) => {
+  const searchJobs = async (event, marketOverride) => {
     event?.preventDefault();
     setLoading(true); setError('');
     try {
-      const selectedMarkets = country === 'all' ? countries.filter(item=>item.code!=='sadc') : countries.filter(item=>item.code===country);
+      const marketList = marketOverride || countries;
+      const selectedMarkets = country === 'all' ? marketList.filter(item=>item.code!=='sadc') : marketList.filter(item=>item.code===country);
       if(!selectedMarkets.length) throw new Error('The Makwande Careers country directory is not available yet.');
       const fetchMarket = async market => {
         const collected = new Map();
@@ -74,9 +75,8 @@ export default function JobsBrowser() {
     let active=true;
     fetch(JOBS_API+'/api/careers/markets',{headers:{Accept:'application/json'}})
       .then(response=>{if(!response.ok) throw new Error('Country directory unavailable'); return response.json();})
-      .then(data=>{if(active) setCountries(Array.isArray(data.countries)?data.countries:[]);})
-      .catch(()=>{if(active) setError('Unable to load the supported country directory from Makwande Careers.');})
-      .finally(()=>{if(active) searchJobs();});
+      .then(data=>{if(active) { const marketList=Array.isArray(data.countries)?data.countries:[]; setCountries(marketList); searchJobs(undefined,marketList); }})
+      .catch(()=>{if(active) setError('Unable to load the supported country directory from Makwande Careers.');});
     return ()=>{active=false;};
   },[]);
 
