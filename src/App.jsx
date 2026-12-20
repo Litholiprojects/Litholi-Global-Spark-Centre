@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Award, BookOpen, Building2, CheckCircle2, ChevronDown, CircleHelp, Clock3, FileCheck2, GraduationCap, Handshake, Leaf, LockKeyhole, Mail, Menu, Microscope, Search, ShieldCheck, Sparkles, Users, Wrench, X } from 'lucide-react';
 import AdminDashboard, { EmployerDashboard } from './AdminDashboard.jsx';
+import JobsBrowser from './JobsBrowser.jsx';
 
 const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const callApi = async (path, options = {}, token = '') => {
@@ -239,6 +240,7 @@ function App() {
           <button onClick={()=>goto('admissions')} className={page==='admissions'?'active':''}>Admissions</button>
           <button onClick={()=>goto('bursaries')} className={page==='bursaries'?'active':''}>Bursaries</button>
           <button onClick={()=>gotoSection('business-support')}>Business Support</button>
+          <button onClick={()=>gotoSection('careers-jobs')}>Jobs</button>
           <button onClick={()=>{document.getElementById('partners')?.scrollIntoView({behavior:'smooth'});setMobileOpen(false);}}>Partners</button>
           <button onClick={()=>goto('about')} className={page==='about'?'active':''}>About Us</button>
           <a className="nav-contact" href="https://wa.me/27774573727" target="_blank" rel="noopener noreferrer">WhatsApp 077 457 3727</a>
@@ -274,6 +276,7 @@ function App() {
           <div className="hero-foot"><span><MapPinText/> Kwa Sandile, Tozane, Engcobo</span><span>Eastern Cape · South Africa</span></div>
         </div>
       </section>
+      <JobsBrowser />
       <AccreditationNotice />
       <PartnersSection />
       <MakwandeBrandLockup />
