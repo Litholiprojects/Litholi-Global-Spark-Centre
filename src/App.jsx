@@ -110,8 +110,8 @@ function App() {
   useEffect(()=>{
     if(!token){setUser(null);return;}
     callApi('/api/auth/me',{},token).then(r=>{
-      if(adminLogin && r.user.role!=='administrator'){
-        localStorage.removeItem('litholi_token');setToken('');setUser(null);setPage('login');setNotice('Access denied. This sign-in is reserved for authorised administrators.');return;
+      if(adminLogin && !['administrator','facilitator','assessor','finance','employer'].includes(r.user.role)){
+        localStorage.removeItem('litholi_token');setToken('');setUser(null);setPage('login');setNotice('Access denied. This sign-in is reserved for authorised Centre staff and administrators.');return;
       }
       setUser(r.user);
     }).catch(()=>{localStorage.removeItem('litholi_token');setToken('');setUser(null);});
@@ -154,7 +154,7 @@ function App() {
       const r=await callApi(isRegister?'/api/auth/register':'/api/auth/login',isRegister
         ? {method:'POST',body:form}
         : {method:'POST',body:JSON.stringify({email:form.get('email'),password:form.get('password')})});
-      if(adminLogin && r.user.role!=='administrator'){
+      if(adminLogin && !['administrator','facilitator','assessor','finance','employer'].includes(r.user.role)){
         flash('Access denied. This sign-in is reserved for authorised administrators.');
         return;
       }
@@ -484,7 +484,7 @@ function App() {
       <p className="form-privacy">Your optional CV is saved with your admissions reference and is available only to authorised admissions staff. Upload a PDF, DOC or DOCX file up to 8 MB. Do not submit bank card details or unrelated sensitive information.</p>
       </>}
       {page==='setup'&&<><Field label="Administrator full name" name="full_name" required/><Field label="Institutional email" name="email" type="email" required/><Field label="Password (minimum 12 characters)" name="password" type="password" required placeholder="At least 12 characters"/><Field label="One-time setup token" name="bootstrap_token" required placeholder="Copy from Render environment"/></>}
-      {page==='login'&&<><Field label="Email address" name="email" type="email" required/><Field label="Password" name="password" type="password" required/>{adminLogin&&<p className="form-privacy">Administrator sign-in. Only authorised administrator accounts can access the administration dashboard.</p>}</>}
+      {page==='login'&&<><Field label="Email address" name="email" type="email" required/><Field label="Password" name="password" type="password" required/>{adminLogin&&<p className="form-privacy">Staff and administrator sign-in. Use the account issued by the Centre. Access is determined by your assigned role.</p>}</>}
       <button className="btn btn-navy full-btn" disabled={busy||(page==='register'&&!courses.length)}>{busy?'Please wait…':page==='register'?'Submit learner registration':page==='setup'?'Create administrator account':'Sign in'} <ArrowRight size={16}/></button>
       {page==='setup'?<p>Already set up? <button type="button" className="inline-link" onClick={()=>goto('login')}>Return to sign in</button></p>:{!adminLogin&&<p>{page==='register'?'Already registered?':'New to Litholi?'} <button type="button" className="inline-link" onClick={()=>goto(page==='register'?'login':'register')}>{page==='register'?'Sign in':'Register as a learner'}</button></p>}}
       {page==='login'&&!adminLogin&&bootstrapEnabled&&<p>First-time system setup? <button type="button" className="inline-link" onClick={()=>goto('setup')}>Create the initial administrator</button></p>}
