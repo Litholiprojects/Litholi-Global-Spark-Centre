@@ -76,6 +76,7 @@ const BUSINESS_SUPPORT_DOCUMENTS = ["Owner / director identification documents",
 
 
 function App() {
+  const [adminLogin,setAdminLogin]=useState(()=>new URLSearchParams(window.location.search).get('portal')==='admin');
   const [page,setPage]=useState(()=> {
     const params = new URLSearchParams(window.location.search);
     const requestedPortal = params.get('portal') === 'admin';
@@ -122,6 +123,7 @@ function App() {
   },[courses,category,search]);
 
   const goto=(name)=>{setPage(name);setMobileOpen(false);window.scrollTo({top:0,behavior:'smooth'});};
+  const openAdminLogin=()=>{setAdminLogin(true);window.history.replaceState({},'',window.location.pathname+'?portal=admin');goto('login');};
   const gotoSection=(id)=>{
     setMobileOpen(false);
     if(page!=='home'){
@@ -147,6 +149,10 @@ function App() {
       const r=await callApi(isRegister?'/api/auth/register':'/api/auth/login',isRegister
         ? {method:'POST',body:form}
         : {method:'POST',body:JSON.stringify({email:form.get('email'),password:form.get('password')})});
+      if(adminLogin && r.user.role!=='administrator'){
+        flash('Access denied. This sign-in is reserved for authorised administrators.');
+        return;
+      }
       localStorage.setItem('litholi_token',r.token);setToken(r.token);setUser(r.user);goto('portal');
       flash(isRegister
         ? 'Learner account created. Student number: '+r.student_number+'. Application reference: '+(r.application?.reference||'pending')+'. Application-fee invoice: '+(r.application_fee_invoice?.invoice_number||'issued')+'. The R250 fee is outstanding and review starts once payment is recorded.'+(r.cv_uploaded?' Your CV has been securely attached to this application.':'')
@@ -234,7 +240,7 @@ function App() {
           <button className="nav-apply" onClick={()=>goto('admissions')}>Apply Now</button>
           {user?.role==='administrator'&&<button className="nav-portal" onClick={()=>goto('portal')}>Administration portal <ArrowUpRight size={15}/></button>}
           {user&&user.role!=='administrator'&&<button className="nav-portal" onClick={()=>goto('portal')}>{user.role==='student'?'My student portal':'My portal'} <ArrowUpRight size={15}/></button>}
-          {!user&&<button className="nav-portal" onClick={()=>goto('login')}>Student portal <ArrowUpRight size={15}/></button>}
+          {!user&&<><button className="nav-portal" onClick={()=>{setAdminLogin(false);goto('login');}}>Student portal <ArrowUpRight size={15}/></button><button className="nav-portal" onClick={openAdminLogin}>Staff &amp; Admin <ArrowUpRight size={15}/></button></>}
         </nav>
       </div>
     </header>
@@ -473,7 +479,7 @@ function App() {
       <p className="form-privacy">Your optional CV is saved with your admissions reference and is available only to authorised admissions staff. Upload a PDF, DOC or DOCX file up to 8 MB. Do not submit bank card details or unrelated sensitive information.</p>
       </>}
       {page==='setup'&&<><Field label="Administrator full name" name="full_name" required/><Field label="Institutional email" name="email" type="email" required/><Field label="Password (minimum 12 characters)" name="password" type="password" required placeholder="At least 12 characters"/><Field label="One-time setup token" name="bootstrap_token" required placeholder="Copy from Render environment"/></>}
-      {page==='login'&&<><Field label="Email address" name="email" type="email" required/><Field label="Password" name="password" type="password" required/></>}
+      {page==='login'&&<><Field label="Email address" name="email" type="email" required/><Field label="Password" name="password" type="password" required/>{adminLogin&&<p className="form-privacy">Administrator sign-in. Only authorised administrator accounts can access the administration dashboard.</p>}</>}
       <button className="btn btn-navy full-btn" disabled={busy||(page==='register'&&!courses.length)}>{busy?'Please wait…':page==='register'?'Submit learner registration':page==='setup'?'Create administrator account':'Sign in'} <ArrowRight size={16}/></button>
       {page==='setup'?<p>Already set up? <button type="button" className="inline-link" onClick={()=>goto('login')}>Return to sign in</button></p>:<p>{page==='register'?'Already registered?':'New to Litholi?'} <button type="button" className="inline-link" onClick={()=>goto(page==='register'?'login':'register')}>{page==='register'?'Sign in':'Register as a learner'}</button></p>}
       {page==='login'&&bootstrapEnabled&&<p>First-time system setup? <button type="button" className="inline-link" onClick={()=>goto('setup')}>Create the initial administrator</button></p>}
