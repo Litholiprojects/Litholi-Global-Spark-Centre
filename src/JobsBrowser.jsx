@@ -11,7 +11,7 @@ const money = value => value == null ? '' : new Intl.NumberFormat('en-ZA',{style
 
 export default function JobsBrowser() {
   const [query,setQuery] = useState('');
-  const [country,setCountry] = useState('za');
+  const [country,setCountry] = useState('all');
   const [countries,setCountries] = useState([]);
   const [sector,setSector] = useState('All sectors');
   const [workplace,setWorkplace] = useState('all');
@@ -26,20 +26,42 @@ export default function JobsBrowser() {
     event?.preventDefault();
     setLoading(true); setError('');
     try {
-      const params = new URLSearchParams({country,page:'1',limit:'500',fast:'true'});
-      if(query.trim()) params.set('search',query.trim());
-      // Keep the upstream Makwande feed intact; industry labels here are display filters only.
-      if(workplace!=='all') params.set('workplace',workplace);
-      const controller = new AbortController();
-      const timeout = setTimeout(()=>controller.abort(),30000);
-      let response;
-      try { response = await fetch(JOBS_API+'/api/careers/jobs?'+params.toString(),{headers:{Accept:'application/json'},signal:controller.signal}); }
-      finally { clearTimeout(timeout); }
-      const data = await response.json().catch(()=>({}));
-      if(!response.ok) throw new Error(data.error || 'Jobs are temporarily unavailable.');
-      setJobs(Array.isArray(data.jobs)?data.jobs:[]);
-      setTotal(Number(data.count ?? (Array.isArray(data.jobs)?data.jobs.length:0)));
-      setSources(Array.isArray(data.configured_sources)?data.configured_sources:[]);
+      const selectedMarkets = country === 'all' ? countries.filter(item=>item.code!=='sadc') : countries.filter(item=>item.code===country);
+      if(!selectedMarkets.length) throw new Error('The Makwande Careers country directory is not available yet.');
+      const fetchMarket = async market => {
+        const collected = new Map();
+        let page = 1;
+        while(page <= 50) {
+          const params = new URLSearchParams({country:market.code,page:String(page),limit:'500',fast:'true'});
+          if(query.trim()) params.set('search',query.trim());
+          if(workplace!=='all') params.set('workplace',workplace);
+          const response = await fetch(JOBS_API+'/api/careers/jobs?'+params.toString(),{headers:{Accept:'application/json'}});
+          const data = await response.json().catch(()=>({}));
+          if(!response.ok) throw new Error(data.error || 'Jobs are temporarily unavailable.');
+          const rows = Array.isArray(data.jobs)?data.jobs:[];
+          let added = 0;
+          rows.forEach((job,index)=>{
+            const key = job.id || job.external_id || job.external_url || job.title+'|'+job.company_name+'|'+job.location+'|'+market.code+'|'+index;
+            if(!collected.has(key)) { collected.set(key,{...job,_market_code:market.code,_market_name:market.name}); added++; }
+          });
+          if(rows.length===0 || added===0) break;
+          page++;
+        }
+        return {jobs:[...collected.values()],sources:[]};
+      };
+      const results = [];
+      for(let i=0;i<selectedMarkets.length;i+=4) {
+        const batch = await Promise.all(selectedMarkets.slice(i,i+4).map(fetchMarket));
+        results.push(...batch);
+      }
+      const merged = new Map();
+      results.flatMap(result=>result.jobs).forEach(job=>{
+        const key=job.id||job.external_id||job.external_url||[job.title,job.company_name,job.location].join('|');
+        if(!merged.has(key)) merged.set(key,job);
+      });
+      setJobs([...merged.values()]);
+      setTotal(merged.size);
+      setSources([]);
       setSearched(true);
     } catch (e) {
       setError(e.message || 'Unable to load vacancies right now.');
@@ -62,17 +84,17 @@ export default function JobsBrowser() {
     <div className="container">
       <div className="jobs-browser-heading">
         <div><span className="eyebrow dark">LITHOLI × MAKWANDE CAREERS</span><h2>Find your next <em>opportunity.</em></h2>
-        <p>Search Live vacancies supplied by Makwande Careers. Listings retain their original employer details and application destinations.</p></div>
+        <p>Search live vacancies across Makwande Careers' supported countries. Original employer details and application destinations are retained.</p></div>
         <div className="jobs-browser-mark"><BriefcaseBusiness size={28}/><span>LIVE JOBS<br/>MAKWANDE CAREERS</span></div>
       </div>
       <form className="jobs-search-panel" onSubmit={searchJobs}>
         <label className="jobs-keyword"><span>Job title or keyword</span><div><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Chemical technician, learnership, graduate"/></div></label>
-        <label><span>Country / market</span><select value={country} onChange={e=>setCountry(e.target.value)}>{countries.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
+        <label><span>Country / market</span><select value={country} onChange={e=>setCountry(e.target.value)}><option value="all">All countries</option>{countries.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
         <label><span>Industry</span><select value={sector} onChange={e=>setSector(e.target.value)}>{SECTORS.map(x=><option key={x}>{x}</option>)}</select></label>
         <label><span>Work arrangement</span><select value={workplace} onChange={e=>setWorkplace(e.target.value)}><option value="all">All arrangements</option><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
         <button className="jobs-search-button" type="submit" disabled={loading}>{loading?<RefreshCw size={17} className="jobs-spin"/>:<Search size={17}/>} {loading?'Searching…':'Search jobs'}</button>
       </form>
-      <div className="jobs-results-head"><div><strong>{searched?total:'—'} opportunities</strong><span>Live Makwande Careers feed · Original vacancy links</span></div><button type="button" onClick={()=>searchJobs()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+      <div className="jobs-results-head"><div><strong>{searched?total:'—'} opportunities</strong><span>All selected markets · Original Makwande Careers vacancy links</span></div><button type="button" onClick={()=>searchJobs()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
       {error&&<div className="jobs-error" role="status">{error}{error.toLowerCase().includes('not configured')&&<span> The Makwande API address still needs to be configured on the Litholi API service.</span>}</div>}
       {!error&&searched&&jobs.length===0&&<div className="jobs-empty">No matching vacancies were returned for this country or market. Try another keyword or market.</div>}
       <div className="jobs-results-grid">{jobs.map((job,index)=>{
