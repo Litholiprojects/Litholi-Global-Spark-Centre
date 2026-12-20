@@ -1,0 +1,76 @@
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, BriefcaseBusiness, MapPin, RefreshCw, Search } from 'lucide-react';
+import './jobs-browser.css';
+
+const PROVINCES = ['All provinces','Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','Northern Cape','North West','Western Cape'];
+const SECTORS = ['All sectors','Engineering and Manufacturing','Construction and Trades','Mining','Chemical and Process','Agriculture','Healthcare','Information Technology','Finance and Administration','Education and Training','Logistics and Transport','Hospitality and Tourism','Security and Safety','General'];
+
+const money = value => value == null ? '' : new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR',maximumFractionDigits:0}).format(Number(value));
+
+export default function JobsBrowser() {
+  const [query,setQuery] = useState('');
+  const [province,setProvince] = useState('All provinces');
+  const [sector,setSector] = useState('All sectors');
+  const [workplace,setWorkplace] = useState('all');
+  const [jobs,setJobs] = useState([]);
+  const [sources,setSources] = useState([]);
+  const [loading,setLoading] = useState(false);
+  const [error,setError] = useState('');
+  const [searched,setSearched] = useState(false);
+
+  const searchJobs = async (event) => {
+    event?.preventDefault();
+    setLoading(true); setError('');
+    try {
+      const params = new URLSearchParams({country:'za',page:'1',limit:'100',fast:'true'});
+      if(query.trim()) params.set('search',query.trim());
+      if(province!=='All provinces') params.set('location',province);
+      if(sector!=='All sectors') params.set('sector',sector);
+      if(workplace!=='all') params.set('workplace',workplace);
+      const response = await fetch('/api/careers/jobs?'+params.toString(),{headers:{Accept:'application/json'}});
+      const data = await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.error || 'Jobs are temporarily unavailable.');
+      setJobs(Array.isArray(data.jobs)?data.jobs:[]);
+      setSources(Array.isArray(data.configured_sources)?data.configured_sources:[]);
+      setSearched(true);
+    } catch (e) {
+      setError(e.message || 'Unable to load vacancies right now.');
+      setJobs([]);
+    } finally { setLoading(false); }
+  };
+
+  useEffect(()=>{searchJobs();},[]);
+
+  return <section className="jobs-browser-section" id="careers-jobs">
+    <div className="container">
+      <div className="jobs-browser-heading">
+        <div><span className="eyebrow dark">LITHOLI × MAKWANDE CAREERS</span><h2>Find your next <em>opportunity.</em></h2>
+        <p>Search South African vacancies, internships, graduate programmes and learnership opportunities from connected job sources.</p></div>
+        <div className="jobs-browser-mark"><BriefcaseBusiness size={28}/><span>CAREER OPPORTUNITIES<br/>SOUTH AFRICA</span></div>
+      </div>
+      <form className="jobs-search-panel" onSubmit={searchJobs}>
+        <label className="jobs-keyword"><span>Job title or keyword</span><div><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Chemical technician, learnership, graduate"/></div></label>
+        <label><span>Province</span><select value={province} onChange={e=>setProvince(e.target.value)}>{PROVINCES.map(x=><option key={x}>{x}</option>)}</select></label>
+        <label><span>Industry</span><select value={sector} onChange={e=>setSector(e.target.value)}>{SECTORS.map(x=><option key={x}>{x}</option>)}</select></label>
+        <label><span>Work arrangement</span><select value={workplace} onChange={e=>setWorkplace(e.target.value)}><option value="all">All arrangements</option><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
+        <button className="jobs-search-button" type="submit" disabled={loading}>{loading?<RefreshCw size={17} className="jobs-spin"/>:<Search size={17}/>} {loading?'Searching…':'Search jobs'}</button>
+      </form>
+      <div className="jobs-results-head"><div><strong>{searched?jobs.length:'—'} opportunities</strong><span>South Africa · ZAR · External vacancies</span></div><button type="button" onClick={()=>searchJobs()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+      {error&&<div className="jobs-error" role="status">{error}{error.toLowerCase().includes('not configured')&&<span> The Makwande API address still needs to be configured on the Litholi API service.</span>}</div>}
+      {!error&&searched&&jobs.length===0&&<div className="jobs-empty">No matching vacancies were returned. Try another keyword, province or industry.</div>}
+      <div className="jobs-results-grid">{jobs.map((job,index)=>{
+        const link=job.url||job.source_url||job.application_url;
+        return <article className="jobs-result-card" key={job.id||job.job_id||link||index}>
+          <div className="jobs-card-top"><span>{job.source||job.source_name||'Makwande Careers feed'}</span><span>{job.workplace_type||job.employment_type||'Opportunity'}</span></div>
+          <h3>{job.title||'Vacancy'}</h3><strong className="jobs-company">{job.company_name||job.company||job.employer_name||'Employer not specified'}</strong>
+          <div className="jobs-location"><MapPin size={14}/>{job.location||'South Africa'}</div>
+          {job.salary_min||job.salary_max?<div className="jobs-salary">{money(job.salary_min)}{job.salary_min&&job.salary_max?' – ':''}{money(job.salary_max)}</div>:null}
+          <p>{String(job.description||job.summary||'View the employer listing for the full vacancy description.').replace(/<[^>]*>/g,' ').slice(0,260)}</p>
+          <div className="jobs-card-bottom"><small>{job.created_at?new Date(job.created_at).toLocaleDateString('en-ZA'):'Check employer listing for dates'}</small>{link?<a href={link} target="_blank" rel="noopener noreferrer">View vacancy <ArrowUpRight size={15}/></a>:<span>Application link unavailable</span>}</div>
+        </article>;
+      })}</div>
+      {sources.length>0&&<p className="jobs-source-note">Connected sources: {sources.join(' · ')}. Vacancies remain subject to the original employer's availability and closing date.</p>}
+      <div className="jobs-browser-footer"><span>Powered by Makwande Careers job discovery</span><a href="https://www.makwandecareer.co.za" target="_blank" rel="noopener noreferrer">Visit Makwande Careers <ArrowUpRight size={14}/></a></div>
+    </div>
+  </section>;
+}
