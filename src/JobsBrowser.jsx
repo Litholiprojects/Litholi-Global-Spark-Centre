@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, BriefcaseBusiness, MapPin, RefreshCw, Search } from 'lucide-react';
 import './jobs-browser.css';
 
-const PROVINCES = ['All provinces','Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','Northern Cape','North West','Western Cape'];
 const SECTORS = ['All sectors','Engineering and Manufacturing','Construction and Trades','Mining','Chemical and Process','Agriculture','Healthcare','Information Technology','Finance and Administration','Education and Training','Logistics and Transport','Hospitality and Tourism','Security and Safety','General'];
 
 const JOBS_API_RAW = import.meta.env.VITE_API_URL || 'https://litholi-platform-api-o8br.onrender.com';
@@ -12,7 +11,8 @@ const money = value => value == null ? '' : new Intl.NumberFormat('en-ZA',{style
 
 export default function JobsBrowser() {
   const [query,setQuery] = useState('');
-  const [province,setProvince] = useState('All provinces');
+  const [country,setCountry] = useState('za');
+  const [countries,setCountries] = useState([]);
   const [sector,setSector] = useState('All sectors');
   const [workplace,setWorkplace] = useState('all');
   const [jobs,setJobs] = useState([]);
@@ -26,9 +26,8 @@ export default function JobsBrowser() {
     event?.preventDefault();
     setLoading(true); setError('');
     try {
-      const params = new URLSearchParams({country:'za',page:'1',limit:'500',fast:'true'});
+      const params = new URLSearchParams({country,page:'1',limit:'500',fast:'true'});
       if(query.trim()) params.set('search',query.trim());
-      if(province!=='All provinces') params.set('location',province);
       // Keep the upstream Makwande feed intact; industry labels here are display filters only.
       if(workplace!=='all') params.set('workplace',workplace);
       const controller = new AbortController();
@@ -49,7 +48,15 @@ export default function JobsBrowser() {
     } finally { setLoading(false); }
   };
 
-  useEffect(()=>{searchJobs();},[]);
+  useEffect(()=>{
+    let active=true;
+    fetch(JOBS_API+'/api/careers/markets',{headers:{Accept:'application/json'}})
+      .then(response=>{if(!response.ok) throw new Error('Country directory unavailable'); return response.json();})
+      .then(data=>{if(active) setCountries(Array.isArray(data.countries)?data.countries:[]);})
+      .catch(()=>{if(active) setError('Unable to load the supported country directory from Makwande Careers.');})
+      .finally(()=>{if(active) searchJobs();});
+    return ()=>{active=false;};
+  },[]);
 
   return <section className="jobs-browser-section" id="careers-jobs">
     <div className="container">
@@ -60,14 +67,14 @@ export default function JobsBrowser() {
       </div>
       <form className="jobs-search-panel" onSubmit={searchJobs}>
         <label className="jobs-keyword"><span>Job title or keyword</span><div><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. Chemical technician, learnership, graduate"/></div></label>
-        <label><span>Province</span><select value={province} onChange={e=>setProvince(e.target.value)}>{PROVINCES.map(x=><option key={x}>{x}</option>)}</select></label>
+        <label><span>Country / market</span><select value={country} onChange={e=>setCountry(e.target.value)}>{countries.map(item=><option key={item.code} value={item.code}>{item.name}</option>)}</select></label>
         <label><span>Industry</span><select value={sector} onChange={e=>setSector(e.target.value)}>{SECTORS.map(x=><option key={x}>{x}</option>)}</select></label>
         <label><span>Work arrangement</span><select value={workplace} onChange={e=>setWorkplace(e.target.value)}><option value="all">All arrangements</option><option value="onsite">On-site</option><option value="hybrid">Hybrid</option><option value="remote">Remote</option></select></label>
         <button className="jobs-search-button" type="submit" disabled={loading}>{loading?<RefreshCw size={17} className="jobs-spin"/>:<Search size={17}/>} {loading?'Searching…':'Search jobs'}</button>
       </form>
       <div className="jobs-results-head"><div><strong>{searched?total:'—'} opportunities</strong><span>Live Makwande Careers feed · Original vacancy links</span></div><button type="button" onClick={()=>searchJobs()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
       {error&&<div className="jobs-error" role="status">{error}{error.toLowerCase().includes('not configured')&&<span> The Makwande API address still needs to be configured on the Litholi API service.</span>}</div>}
-      {!error&&searched&&jobs.length===0&&<div className="jobs-empty">No matching vacancies were returned. Try another keyword, province or industry.</div>}
+      {!error&&searched&&jobs.length===0&&<div className="jobs-empty">No matching vacancies were returned for this country or market. Try another keyword or market.</div>}
       <div className="jobs-results-grid">{jobs.map((job,index)=>{
         const link=job.external_url||job.url||job.source_url||job.application_url;
         return <article className="jobs-result-card" key={job.id||job.job_id||link||index}>
