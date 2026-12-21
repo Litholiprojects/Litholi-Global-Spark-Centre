@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Award, BookOpen, Building2, CheckCircle2, ChevronDown, CircleHelp, Clock3, FileCheck2, GraduationCap, Handshake, Leaf, LockKeyhole, Mail, Menu, Microscope, Search, ShieldCheck, Sparkles, Users, Wrench, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Building2, CheckCircle2, ChevronDown, CircleHelp, Clock3, FileCheck2, GraduationCap, Handshake, Leaf, LockKeyhole, Mail, Menu, Microscope, Search, ShieldCheck, Sparkles, Users, Wrench, RefreshCw, X } from 'lucide-react';
 import AdminDashboard, { EmployerDashboard } from './AdminDashboard.jsx';
 import JobsBrowser from './JobsBrowser.jsx';
 
@@ -687,6 +687,16 @@ function StudentDashboard({data,onRefresh,onNotice,token}){
   const [saving,setSaving]=useState(false);
   if(!data)return <div className="empty-state"><div className="loader"></div><p>Loading your student records…</p></div>;
   const profile=data.profile||{};
+  const admissionStatus = status => ({
+    awaiting_application_fee: {label:'Application fee outstanding', detail:'Your application has been received. The Centre will begin its admissions review after the R250 application fee is recorded as paid.'},
+    received: {label:'Application received', detail:'The Centre has received your application. It is waiting to be reviewed by the admissions team.'},
+    under_review: {label:'Under review', detail:'The admissions team is reviewing your application and supporting information.'},
+    shortlisted: {label:'Shortlisted', detail:'You have been shortlisted. The Centre will communicate the next step or any further requirements.'},
+    accepted: {label:'Offer accepted', detail:'Your application has been accepted. The Centre will issue a separate registration-fee invoice. Your formal enrolment is completed after the registration process and payment verification.'},
+    waitlisted: {label:'Waitlisted', detail:'Your application is on the waiting list. This is not yet an offer of admission. The Centre will contact you if a place becomes available.'},
+    declined: {label:'Application unsuccessful', detail:'The Centre has recorded an unsuccessful outcome for this application. Contact admissions if you need clarification.'},
+    enrolled: {label:'Enrolled', detail:'Your formal registration is complete and your programme enrolment is active. Your student number and registration proof should be available in this portal.'}
+  }[status] || {label:String(status||'Pending').replaceAll('_',' '),detail:'Your application status is being updated. Please refresh this page later or contact the Centre if you need assistance.'});
   const saveProfile=async(e)=>{
     e.preventDefault();setSaving(true);
     const payload=Object.fromEntries(new FormData(e.currentTarget).entries());
@@ -695,10 +705,10 @@ function StudentDashboard({data,onRefresh,onNotice,token}){
     finally{setSaving(false);}
   };
   return <div className="dashboard-grid">
-    <section className="dash-main"><div className="dash-stats"><Stat label="Active enrolments" value={(data.enrolments||[]).filter(x=>x.status==='active').length}/><Stat label="Admission applications" value={(data.admissions||[]).length}/><Stat label="Bursary applications" value={(data.bursaryApplications||[]).length}/><Stat label="Certificates" value={(data.certificates||[]).length}/></div>
+    <section className="dash-main"><div className="portal-header"><div><div className="eyebrow dark">LEARNER RECORDS</div><h2>My application and learning status</h2><p>Check admissions decisions, registration and active programme enrolments here.</p></div><button className="btn btn-outline-dark" onClick={onRefresh}>Refresh my status <RefreshCw size={15}/></button></div><div className="dash-stats"><Stat label="Active enrolments" value={(data.enrolments||[]).filter(x=>x.status==='active').length}/><Stat label="Admission applications" value={(data.admissions||[]).length}/><Stat label="Bursary applications" value={(data.bursaryApplications||[]).length}/><Stat label="Certificates" value={(data.certificates||[]).length}/></div>
     <DashPanel title="Proof of Registration"><p className="empty-copy">Your official registration confirmation becomes available after admission and verification of the separate registration fee.</p><button className="btn btn-navy" onClick={loadRegistrationProof} disabled={proofLoading}>{proofLoading?'Loading…':'Load registration documents'}</button>{registrationProofs.map(record=><div className="data-row" key={record.registration_reference}><span>{record.course_title} · {record.student_number}</span><small>{record.registration_reference} · Registered {record.registered_at?new Date(record.registered_at).toLocaleDateString('en-ZA'):'—'}</small><button className="text-link" onClick={()=>printRegistrationProof(record)}>View / print Proof of Registration <ArrowUpRight size={14}/></button></div>)}</DashPanel>
-    <DashPanel title="My programmes"><Rows rows={(data.enrolments||[]).map(x=>({title:x.course_title,sub:x.code+' · '+x.status}))} empty="No enrolments yet. Your accepted programmes will appear here."/></DashPanel>
-    <DashPanel title="Admissions tracking"><Rows rows={(data.admissions||[]).map(x=>({title:x.reference,sub:'Application status: '+x.status}))} empty="You do not have admissions applications linked to this account."/></DashPanel>
+    <DashPanel title="My programme enrolments">{(data.enrolments||[]).length?(data.enrolments||[]).map(x=><div className="data-row" key={x.id}><strong>{x.course_title}</strong><small>{x.code} · {String(x.status||'pending').replaceAll('_',' ')}</small><span className="status-pill">{x.status==='active'?'ACTIVE ENROLMENT':String(x.status||'PENDING').replaceAll('_',' ').toUpperCase()}</span></div>):<p className="empty-copy">No programme enrolments have been activated yet. If your application is accepted, follow the registration instructions sent by the Centre.</p>}</DashPanel>
+    <DashPanel title="Admissions tracking">{(data.admissions||[]).length?(data.admissions||[]).map(a=>{const state=admissionStatus(a.status);return <div className="data-row" key={a.reference}><strong>{a.reference}</strong><small>Submitted {a.created_at?new Date(a.created_at).toLocaleDateString('en-ZA'):'—'}</small><span className="status-pill">{state.label}</span><p className="empty-copy">{state.detail}</p></div>;}):<p className="empty-copy">You do not have admissions applications linked to this account.</p>}</DashPanel>
     <DashPanel title="Fees and invoices"><Rows rows={(data.invoices||[]).map(x=>({title:x.invoice_number+' · '+x.description,sub:money(x.amount)+' · '+x.status}))} empty="No invoices are linked to this learner account yet."/></DashPanel>
     <DashPanel title="Bursary applications"><Rows rows={(data.bursaryApplications||[]).map(x=>({title:x.bursary_title,sub:x.reference+' · '+x.status}))} empty="Bursary applications you submit will be listed here."/></DashPanel>
     <DashPanel title="Assessment results"><Rows rows={(data.assessments||[]).map(x=>({title:x.assessment_title,sub:x.mark===null?'Not marked':x.mark+' / '+x.max_mark+' · '+x.status}))} empty="Assessment results will appear when they are released."/></DashPanel>
