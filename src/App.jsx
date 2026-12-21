@@ -651,6 +651,27 @@ function Field({label,name,type='text',required=false,placeholder='',defaultValu
 function MapPinText(){return <span className="pin-glyph">⌖</span>;}
 
 function StudentDashboard({data,onRefresh,onNotice,token}){
+  const [registrationProofs,setRegistrationProofs]=useState([]);
+  const [proofLoading,setProofLoading]=useState(false);
+  const loadRegistrationProof=async()=>{
+    setProofLoading(true);
+    try{
+      const result=await callApi('/api/student/proof-of-registration',{},token);
+      setRegistrationProofs(result.registrations||[]);
+      if(!(result.registrations||[]).length)onNotice('No completed registration is available yet. Your registration proof will appear after the registration fee is verified.');
+    }catch(error){onNotice(error.message);}
+    finally{setProofLoading(false);}
+  };
+  const printRegistrationProof=record=>{
+    const safe=value=>String(value??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+    const w=window.open('','_blank','noopener,noreferrer');
+    if(!w){onNotice('Allow pop-ups to open your registration proof.');return;}
+    w.document.write('<!doctype html><html><head><title>Proof of Registration</title><style>body{font-family:Arial,sans-serif;color:#14213d;margin:40px}.sheet{max-width:760px;margin:auto;border:3px solid #14213d;padding:38px}.brand{text-align:center;border-bottom:2px solid #e3b900;padding-bottom:18px}.brand h1{margin:0;font-size:25px}.brand p{margin:8px 0}.title{text-align:center;margin:34px 0 22px;font-size:23px;letter-spacing:1px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.item{border-bottom:1px solid #ddd;padding:10px 0}.label{display:block;color:#596579;font-size:11px;text-transform:uppercase;margin-bottom:5px}.value{font-weight:bold}.notice{margin-top:30px;background:#f3f5f8;padding:15px;font-size:12px}.sign{margin-top:55px;border-top:1px solid #555;width:250px;padding-top:8px;font-size:12px}@media print{body{margin:0}.sheet{border:3px solid #14213d;margin:10mm auto}}</style></head><body><main class="sheet"><header class="brand"><h1>LITHOLI GLOBAL SPARK CENTRE (PTY) LTD</h1><p>Empowering Communities Through Skills Development</p><p>Kwa Sandile, Tozane, Engcobo, Eastern Cape</p></header><h2 class="title">OFFICIAL PROOF OF REGISTRATION</h2><div class="grid">'+[
+      ['Learner name',record.full_name],['Student number',record.student_number],['Programme',record.course_title],['Programme code',record.course_code],['Academic year',record.academic_year],['Intake / cohort',record.cohort],['Registration reference',record.registration_reference],['Admission reference',record.admission_reference],['Registration date',record.registered_at?new Date(record.registered_at).toLocaleDateString('en-ZA'):'—'],['Registration fee',new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(Number(record.fee_amount||0))],['Payment status','PAID / VERIFIED']
+      ].map(([label,value])=>'<div class="item"><span class="label">'+safe(label)+'</span><span class="value">'+safe(value||'—')+'</span></div>').join('')+'</div><div class="notice">This document confirms that the learner listed above has completed the institution registration process recorded by Litholi Global Spark Centre. Verification is subject to the institution’s official records. This document does not represent QCTO accreditation or an accredited qualification.</div><div class="sign">Authorised institutional representative</div></main><script>window.onload=()=>window.print();</script></body></html>');
+    w.document.close();
+  };
+
   const [editing,setEditing]=useState(false);
   const [saving,setSaving]=useState(false);
   if(!data)return <div className="empty-state"><div className="loader"></div><p>Loading your student records…</p></div>;
@@ -664,6 +685,7 @@ function StudentDashboard({data,onRefresh,onNotice,token}){
   };
   return <div className="dashboard-grid">
     <section className="dash-main"><div className="dash-stats"><Stat label="Active enrolments" value={(data.enrolments||[]).filter(x=>x.status==='active').length}/><Stat label="Admission applications" value={(data.admissions||[]).length}/><Stat label="Bursary applications" value={(data.bursaryApplications||[]).length}/><Stat label="Certificates" value={(data.certificates||[]).length}/></div>
+    <DashPanel title="Proof of Registration"><p className="empty-copy">Your official registration confirmation becomes available after admission and verification of the separate registration fee.</p><button className="btn btn-navy" onClick={loadRegistrationProof} disabled={proofLoading}>{proofLoading?'Loading…':'Load registration documents'}</button>{registrationProofs.map(record=><div className="data-row" key={record.registration_reference}><span>{record.course_title} · {record.student_number}</span><small>{record.registration_reference} · Registered {record.registered_at?new Date(record.registered_at).toLocaleDateString('en-ZA'):'—'}</small><button className="text-link" onClick={()=>printRegistrationProof(record)}>View / print Proof of Registration <ArrowUpRight size={14}/></button></div>)}</DashPanel>
     <DashPanel title="My programmes"><Rows rows={(data.enrolments||[]).map(x=>({title:x.course_title,sub:x.code+' · '+x.status}))} empty="No enrolments yet. Your accepted programmes will appear here."/></DashPanel>
     <DashPanel title="Admissions tracking"><Rows rows={(data.admissions||[]).map(x=>({title:x.reference,sub:'Application status: '+x.status}))} empty="You do not have admissions applications linked to this account."/></DashPanel>
     <DashPanel title="Fees and invoices"><Rows rows={(data.invoices||[]).map(x=>({title:x.invoice_number+' · '+x.description,sub:money(x.amount)+' · '+x.status}))} empty="No invoices are linked to this learner account yet."/></DashPanel>
