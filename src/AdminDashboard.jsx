@@ -27,7 +27,7 @@ async function adminApi(path, options = {}, token = '') {
 
 const roleTabs = {
   administrator: [
-    ['overview','Overview',LayoutDashboard],['admissions','Admissions',FileText],['learners','Learners',GraduationCap],
+    ['overview','Overview',LayoutDashboard],['admissions','Admissions',FileText],['registrations','Registrations',ClipboardCheck],['learners','Learners',GraduationCap],
     ['enrolments','Enrolments',BookOpen],['attendance','Attendance',CalendarDays],['assessments','Assessments',ClipboardCheck],
     ['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity],
     ['business-support','Business support',Building2],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],
@@ -44,7 +44,7 @@ const roleTabs = {
     ['assessments','Assessments',ClipboardCheck],['certificates','Certificates',Award],['programmes','Programmes',BookOpen],['modules','Learning content',BookOpen],['progress','Learning progress',Activity]
   ],
   finance: [
-    ['overview','Overview',LayoutDashboard],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],['learners','Learners',GraduationCap],['reports','Reports & exports',ArrowDownToLine]
+    ['overview','Overview',LayoutDashboard],['registrations','Registrations',ClipboardCheck],['finance','Finance',Wallet],['bursaries','Funding',ShieldCheck],['learners','Learners',GraduationCap],['reports','Reports & exports',ArrowDownToLine]
   ]
 };
 
@@ -122,6 +122,8 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const [busy,setBusy]=useState(false);
   const [overview,setOverview]=useState(data||{});
   const [admissions,setAdmissions]=useState([]);
+  const [registrations,setRegistrations]=useState([]);
+  const [registrationFee,setRegistrationFee]=useState('');
   const [businessApps,setBusinessApps]=useState([]);
   const [careerRequests,setCareerRequests]=useState([]);
   const [students,setStudents]=useState([]);
@@ -147,7 +149,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const [selectedSession,setSelectedSession]=useState('');
   const [selectedAssessment,setSelectedAssessment]=useState('');
   const [markDrafts,setMarkDrafts]=useState({});
-  const [newCourse,setNewCourse]=useState({code:'',title:'',category:'Digital Skills',description:'',duration:'',is_published:false});
+  const [newCourse,setNewCourse]=useState({code:'',title:'',category:'Digital Skills',description:'',duration:'',indicative_fee:'',is_published:false});
   const [newEnrolment,setNewEnrolment]=useState({student_id:'',course_id:'',admission_application_id:'',cohort:'',start_date:'',expected_end_date:''});
   const [newSession,setNewSession]=useState({course_id:'',session_date:new Date().toISOString().slice(0,10),cohort:'',topic:''});
   const [newAssessment,setNewAssessment]=useState({course_id:'',title:'',description:'',due_date:'',max_mark:'100'});
@@ -166,6 +168,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
     try{setOverview(await adminApi('/api/admin/overview',{},token));}catch(e){onNotice(e.message);}
     await Promise.all([
       get('/api/admin/admissions',setAdmissions,'applications'),
+      get('/api/admin/registrations',setRegistrations,'registrations'),
       get('/api/admin/business-support-applications',setBusinessApps,'applications'),
       get('/api/admin/career-support',setCareerRequests,'requests'),
       get('/api/admin/students',setStudents,'students'),
@@ -188,6 +191,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
     ]);
   };
   useEffect(()=>{load();},[token,role]);
+  useEffect(()=>{if(role==='administrator'||role==='finance'){adminApi('/api/admin/registration-settings',{},token).then(r=>setRegistrationFee(String(r.settings?.amount??0))).catch(e=>console.warn(e.message));}},[token,role]);
   const notifyError=e=>onNotice(e?.message||'The change could not be saved.');
   const action=async(fn,message)=>{setBusy(true);try{await fn();await load();onNotice(message);return true;}catch(e){notifyError(e);return false;}finally{setBusy(false);}};
   const filtered=(rows,keys)=>rows.filter(row=>keys.some(key=>String(row[key]??'').toLowerCase().includes(search.toLowerCase())));
@@ -204,6 +208,9 @@ export default function AdminDashboard({data,token,onNotice,role}) {
     }catch(e){notifyError(e);}
   };
   const changeAdmission=(id,status)=>action(()=>adminApi('/api/admin/admissions/'+id,{method:'PATCH',body:JSON.stringify({status})},token),'Admission status updated.');
+  const saveRegistrationFee=()=>action(()=>adminApi('/api/admin/registration-settings',{method:'PATCH',body:JSON.stringify({amount:Number(registrationFee),currency:'ZAR'})},token),'Registration fee updated.');
+  const issueRegistrationInvoice=id=>action(()=>adminApi('/api/admin/registrations/'+id+'/issue-invoice',{method:'POST',body:JSON.stringify({})},token),'Registration invoice issued.');
+  const verifyRegistrationPayment=id=>action(()=>adminApi('/api/admin/registrations/'+id+'/verify-payment',{method:'PATCH',body:JSON.stringify({})},token),'Payment verified and learner formally registered.');
   const changeBusiness=(a,status)=>action(()=>adminApi('/api/admin/business-support-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Business-support record updated.');
   const saveBusinessNotes=a=>action(()=>adminApi('/api/admin/business-support-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status:a.status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Internal case notes saved.');
   const updateCareerRequest=(a,status)=>action(()=>adminApi('/api/admin/career-support/'+a.id,{method:'PATCH',body:JSON.stringify({status,reviewer_notes:notes[a.id]??a.reviewer_notes??''})},token),'Makwande Careers case updated.');
@@ -211,11 +218,12 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const updateUser=(u,changes)=>action(()=>adminApi('/api/admin/users/'+u.id,{method:'PATCH',body:JSON.stringify(changes)},token),'User access updated.');
   const updateEnrolment=(e,status)=>action(()=>adminApi('/api/admin/enrolments/'+e.id,{method:'PATCH',body:JSON.stringify({status})},token),'Enrolment status updated.');
   const updateCourse=(c,is_published)=>action(()=>adminApi('/api/admin/courses/'+c.id,{method:'PATCH',body:JSON.stringify({is_published})},token),is_published?'Programme published.':'Programme moved to draft.');
+  const saveCourseFee=c=>action(()=>adminApi('/api/admin/courses/'+c.id,{method:'PATCH',body:JSON.stringify({indicative_fee:Number(c.feeDraft)})},token),'Course tuition fee updated.');
   const updateJob=(j,status)=>action(()=>adminApi('/api/admin/jobs/'+j.id,{method:'PATCH',body:JSON.stringify({status})},token),'Vacancy status updated.');
   const updateJobApp=(a,status)=>action(()=>adminApi('/api/admin/job-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status})},token),'Candidate pipeline updated.');
   const revokeCertificate=c=>action(()=>adminApi('/api/admin/certificates/'+c.id,{method:'PATCH',body:JSON.stringify({status:'revoked'})},token),'Certificate revoked.');
   const publishAnnouncement=a=>action(()=>adminApi('/api/admin/announcements/'+a.id,{method:'PATCH',body:JSON.stringify({published:!a.published})},token),a.published?'Announcement unpublished.':'Announcement published.');
-  const submitCourse=async e=>{e.preventDefault();if(await action(()=>adminApi('/api/admin/courses',{method:'POST',body:JSON.stringify(newCourse)},token),'Programme saved.'))setNewCourse({code:'',title:'',category:'Digital Skills',description:'',duration:'',is_published:false});};
+  const submitCourse=async e=>{e.preventDefault();if(await action(()=>adminApi('/api/admin/courses',{method:'POST',body:JSON.stringify(newCourse)},token),'Programme saved.'))setNewCourse({code:'',title:'',category:'Digital Skills',description:'',duration:'',indicative_fee:'',is_published:false});};
   const submitEnrolment=async e=>{e.preventDefault();if(await action(()=>adminApi('/api/admin/enrolments',{method:'POST',body:JSON.stringify({...newEnrolment,student_id:Number(newEnrolment.student_id),course_id:Number(newEnrolment.course_id),admission_application_id:newEnrolment.admission_application_id?Number(newEnrolment.admission_application_id):undefined,start_date:newEnrolment.start_date||undefined,expected_end_date:newEnrolment.expected_end_date||undefined})},token),'Learner enrolled.'))setNewEnrolment({student_id:'',course_id:'',admission_application_id:'',cohort:'',start_date:'',expected_end_date:''});};
   const submitSession=async e=>{e.preventDefault();const saved=await action(async()=>{const r=await adminApi('/api/admin/attendance/sessions',{method:'POST',body:JSON.stringify({...newSession,course_id:Number(newSession.course_id)})},token);setSelectedSession(String(r.session.id));await loadRoster(String(r.session.id));},'Attendance session created.');if(saved)setNewSession({course_id:'',session_date:new Date().toISOString().slice(0,10),cohort:'',topic:''});};
   const loadRoster=async id=>{setSelectedSession(id);if(!id){setRoster([]);return;}try{const r=await adminApi('/api/admin/attendance/sessions/'+id+'/roster',{},token);setRoster((r.roster||[]).map(x=>({...x,status:x.status||''})));}catch(e){notifyError(e);}};
@@ -311,6 +319,17 @@ export default function AdminDashboard({data,token,onNotice,role}) {
         </Table>
       </section>}
 
+      {tab==='registrations'&&<section>
+        <SectionHeading eyebrow="FORMAL LEARNER REGISTRATION" title="Registration management" note="Issue a separate registration invoice after admission, verify payment and activate the learner's institutional registration."/>
+        {isAdmin&&<div className="admin-panel"><h3>Registration fee configuration</h3><p className="muted">This fee is separate from the R250 application fee. Changes apply to future registration invoices; issued invoices retain their original amount.</p><div className="admin-form-grid"><Field label="Registration fee (ZAR)"><input type="number" min="0.01" step="0.01" value={registrationFee} onChange={e=>setRegistrationFee(e.target.value)}/></Field><div><button className="admin-btn primary" disabled={busy||!registrationFee||Number(registrationFee)<=0} onClick={saveRegistrationFee}>Save registration fee</button></div></div></div>}
+        <div className="admin-panel"><h3>Accepted applicants awaiting registration invoice</h3><Table headers={['Applicant','Programme','Admission reference','Action']} empty={!admissions.some(a=>a.status==='accepted')?'No accepted applicants are awaiting registration.':null}>
+          {admissions.filter(a=>a.status==='accepted'&&!registrations.some(r=>String(r.admission_application_id)===String(a.id))).map(a=><tr key={a.id}><td><strong>{a.applicant_name}</strong><small>{a.email} · {a.phone}</small></td><td>{a.course_title||'—'}</td><td>{a.reference}</td><td><button className="admin-btn primary" disabled={busy} onClick={()=>issueRegistrationInvoice(a.id)}>Issue registration invoice</button></td></tr>)}
+        </Table></div>
+        <div className="admin-panel"><h3>Registration invoices and learner records</h3><Table headers={['Learner','Programme','Registration reference','Invoice / fee','Payment','Registration','Action']} empty={!registrations.length?'No registration invoices have been issued.':null}>
+          {registrations.map(r=><tr key={r.id}><td><strong>{r.applicant_name||r.student_name}</strong><small>{r.email}</small>{r.student_number&&<small>Student no. {r.student_number}</small>}</td><td>{r.course_title}</td><td>{r.registration_reference}<small>Admission: {r.admission_reference}</small></td><td>{r.invoice_number}<small>{money(r.fee_amount)}</small></td><td><Status value={r.payment_status}/></td><td><Status value={r.registration_status}/></td><td>{r.payment_status!=='paid'?<button className="admin-btn primary" disabled={busy||!isAdmin&&!isFinance} onClick={()=>verifyRegistrationPayment(r.id)}>Verify payment & register</button>:<span className="muted">Completed · {dateLabel(r.registered_at)}</span>}</td></tr>)}
+        </Table></div>
+      </section>}
+
       {tab==='learners'&&<section><SectionHeading eyebrow="LEARNER RECORDS" title="Learner registry" note="Central record of learner contact details, student numbers, education profiles and active enrolments."/>
         <Table headers={isFinance?['Learner','Student number','Account']:['Learner','Student number','Location','Qualification','Enrolments','Account']} empty={!filteredStudents.length?'No learner accounts have been registered.':null}>
           {filteredStudents.map(s=><tr key={s.id}><td><strong>{s.full_name}</strong><small>{s.email} · {s.phone||'No phone recorded'}</small>{!isFinance&&<details className="admin-record-details"><summary>Profile details</summary><div><p><strong>Date of birth:</strong> {dateLabel(s.date_of_birth)}</p><p><strong>ID / passport:</strong> {s.id_number||'—'}</p><p><strong>Gender:</strong> {s.gender||'—'}</p><p><strong>Nationality:</strong> {s.nationality||'—'}</p><p><strong>Address:</strong> {s.address||'—'}</p><p><strong>Emergency contact:</strong> {s.emergency_contact_name||'—'} · {s.emergency_contact_phone||'—'}</p><p><strong>Previous training:</strong> {s.previous_training||'—'}</p><p><strong>Learning support:</strong> {s.support_needs||'—'}</p></div></details>}</td><td>{s.student_number||'Not assigned'}</td>{!isFinance&&<><td>{[s.municipality,s.province].filter(Boolean).join(', ')||'Not supplied'}</td><td>{s.highest_qualification||'Not supplied'}</td><td>{s.active_enrolments||0} active</td></>}<td><Status value={s.is_active?'active':'inactive'}/></td></tr>)}
@@ -384,12 +403,13 @@ export default function AdminDashboard({data,token,onNotice,role}) {
           <Field label="Programme title *"><input required minLength="3" value={newCourse.title} onChange={e=>setNewCourse({...newCourse,title:e.target.value})}/></Field>
           <Field label="Division / category *"><input required value={newCourse.category} onChange={e=>setNewCourse({...newCourse,category:e.target.value})}/></Field>
           <Field label="Duration"><input value={newCourse.duration} onChange={e=>setNewCourse({...newCourse,duration:e.target.value})}/></Field>
+          <Field label="Tuition fee (ZAR) *"><input type="number" min="0" step="0.01" required value={newCourse.indicative_fee} onChange={e=>setNewCourse({...newCourse,indicative_fee:e.target.value})}/></Field>
           <Field label="Description *" wide><textarea required minLength="20" rows="3" value={newCourse.description} onChange={e=>setNewCourse({...newCourse,description:e.target.value})}/></Field>
           <label className="admin-check wide"><input type="checkbox" checked={newCourse.is_published} onChange={e=>setNewCourse({...newCourse,is_published:e.target.checked})}/> Publish immediately</label>
           <div className="wide"><button className="admin-btn primary">Save programme <ArrowRight size={14}/></button></div>
         </form></div>}
-        <Table headers={['Code','Programme','Division','Duration','Accreditation disclosure','Visibility']} empty={!courses.length?'No programmes found.':null}>
-          {courses.map(c=><tr key={c.id}><td>{c.code}</td><td><strong>{c.title}</strong><small>{c.description}</small></td><td>{c.category||'—'}</td><td>{c.duration||'—'}</td><td>{c.accreditation_status||'Not yet confirmed'}<small>{c.accrediting_body||''}</small></td><td>{isAdmin?<button className="admin-btn secondary small" onClick={()=>updateCourse(c,!c.is_published)}>{c.is_published?'Unpublish':'Publish'}</button>:<Status value={c.is_published?'published':'draft'}/>}</td></tr>)}
+        <Table headers={['Code','Programme','Division','Duration','Tuition fee','Accreditation disclosure','Visibility']} empty={!courses.length?'No programmes found.':null}>
+          {courses.map(c=><tr key={c.id}><td>{c.code}</td><td><strong>{c.title}</strong><small>{c.description}</small></td><td>{c.category||'—'}</td><td>{c.duration||'—'}</td><td><input aria-label={'Tuition fee for '+c.title} type="number" min="0" step="0.01" defaultValue={c.indicative_fee??''} onChange={e=>{c.feeDraft=e.target.value;}} style={{width:'110px'}}/><button className="admin-btn secondary small" disabled={busy} onClick={()=>saveCourseFee(c)}>Save fee</button>{c.indicative_fee!=null&&<small>{money(c.indicative_fee)}</small>}</td><td>{c.accreditation_status||'Not yet confirmed'}<small>{c.accrediting_body||''}</small></td><td>{isAdmin?<button className="admin-btn secondary small" onClick={()=>updateCourse(c,!c.is_published)}>{c.is_published?'Unpublish':'Publish'}</button>:<Status value={c.is_published?'published':'draft'}/>}</td></tr>)}
         </Table>
       </section>}
 
