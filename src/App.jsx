@@ -87,6 +87,7 @@ function App() {
   const [courses,setCourses]=useState([]);
   const [bursaries,setBursaries]=useState([]);
   const [selectedBursary,setSelectedBursary]=useState(null);
+  const [selectedCourseId,setSelectedCourseId]=useState('');
   const [search,setSearch]=useState('');
   const [category,setCategory]=useState('All programmes');
   const [token,setToken]=useState(localStorage.getItem('litholi_token')||'');
@@ -122,6 +123,8 @@ function App() {
     if(user.role==='student')callApi('/api/student/dashboard',{},token).then(setDashboard).catch(e=>setNotice(e.message));
     if(['administrator','finance','facilitator','assessor'].includes(user.role))callApi('/api/admin/overview',{},token).then(setAdminData).catch(e=>setNotice(e.message));
   },[user,token]);
+
+  const selectedCourse=courses.find(course=>String(course.id)===String(selectedCourseId))||null;
 
   const list=useMemo(()=>{
     const source=courses.length?courses:fallbackCourses.map((c,i)=>({id:null,code:'LGS-'+String(i+1).padStart(3,'0'),title:c[0],category:c[1],description:c[2],duration:'1–2 weeks',entry_requirements:'See programme details',accreditation_status:'Not yet confirmed'}));
@@ -451,7 +454,7 @@ function App() {
           <Field label="Emergency contact full name" name="emergency_contact_name"/><Field label="Emergency contact phone" name="emergency_contact_phone"/>
           <label className="field full">Support or accessibility requirements<textarea name="support_needs" rows="3" placeholder="Share support arrangements you would like the Centre to discuss with you."/></label>
         </div><h3 className="form-section-title">Programme and funding</h3><div className="form-grid">
-          <label className="field full">Programme of interest *<select name="course_id" defaultValue="" required><option value="">Select a programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title} — {c.category}</option>)}</select></label>
+          <label className="field full">Programme of interest *<select name="course_id" value={selectedCourseId} onChange={e=>setSelectedCourseId(e.target.value)} required><option value="">Select a programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title} — {c.category}</option>)}</select></label>{selectedCourse&&<div className="form-privacy full"><strong>Selected programme fee details</strong><p>Duration: {selectedCourse.duration||"To be confirmed"}</p><p>Tuition fee: {money(selectedCourse.indicative_fee)}</p><p>Application fee: {money(APPLICATION_FEE)} · Once-off registration fee after offer acceptance: {money(1500)}.</p>{selectedCourse.indicative_fee==null&&<p>Tuition pricing has not yet been published for this programme. Please contact admissions for written confirmation before proceeding.</p>}</div>}
           <label className="field full">Motivation / learning goals<textarea name="motivation" rows="3" placeholder="Why are you interested in this programme?"/></label>
           <label className="field full funding-check"><input type="checkbox" name="funding_required"/> I would like information about bursaries or funding support.</label>
           <label className="field full">Funding notes (optional)<textarea name="funding_notes" rows="2" placeholder="Any funding questions or details for the admissions team."/></label>
@@ -478,7 +481,7 @@ function App() {
         <Field label="Emergency contact full name *" name="emergency_contact_name" required/><Field label="Emergency contact phone *" name="emergency_contact_phone" required/>
         <label className="field full">Learning support or accessibility requirements (optional)<textarea name="support_needs" rows="3" placeholder="Share any support arrangements you would like the Centre to discuss with you."/></label>
       </div><h3 className="form-section-title">Programme and funding</h3><div className="form-grid">
-        <label className="field full">Programme you wish to apply for *<select name="course_id" defaultValue="" required><option value="">Select a programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title} — {c.category}</option>)}</select></label>
+        <label className="field full">Programme you wish to apply for *<select name="course_id" value={selectedCourseId} onChange={e=>setSelectedCourseId(e.target.value)} required><option value="">Select a programme</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title} — {c.category}</option>)}</select></label>{selectedCourse&&<div className="form-privacy full"><strong>Selected programme fee details</strong><p>Duration: {selectedCourse.duration||"To be confirmed"}</p><p>Tuition fee: {money(selectedCourse.indicative_fee)}</p><p>Application fee: {money(APPLICATION_FEE)} · Once-off registration fee after offer acceptance: {money(1500)}.</p>{selectedCourse.indicative_fee==null&&<p>Tuition pricing has not yet been published for this programme. Please contact admissions for written confirmation before proceeding.</p>}</div>}
         <label className="field full">Why would you like to attend this programme?<textarea name="motivation" rows="3" placeholder="Briefly describe your goals and reasons for applying."/></label>
         <label className="field full funding-check"><input type="checkbox" name="funding_required"/> I would like information about bursaries or other funding support.</label>
         <label className="field full">Funding information (optional)<textarea name="funding_notes" rows="2" placeholder="Share any funding questions or circumstances relevant to your enquiry."/></label>
@@ -641,10 +644,10 @@ function FeeSummary(){
     <div className="fee-summary-heading"><strong>FEES &amp; CHARGES</strong><span>PLEASE READ BEFORE APPLYING</span></div>
     <div className="fee-summary-grid">
       <article className="fee-summary-item fee-summary-application"><span>APPLICATION FEE · PER APPLICATION</span><strong>{money(APPLICATION_FEE)}</strong><p>Compulsory for every programme application. A separate invoice is generated for each application, and review begins once payment is recorded.</p></article>
-      <article className="fee-summary-item"><span>REGISTRATION FEE</span><strong>Separate charge</strong><p>A once-off enrolment administration fee, communicated separately when an applicant accepts an offer and proceeds to register.</p></article>
-      <article className="fee-summary-item"><span>TUITION FEE</span><strong>Programme-specific</strong><p>The cost of training and programme delivery. It varies by programme and is shown in the course listing or confirmed in writing.</p></article>
+      <article className="fee-summary-item"><span>REGISTRATION FEE · ONCE-OFF</span><strong>{money(1500)}</strong><p>Payable once an applicant accepts an offer and proceeds with formal learner registration.</p></article>
+      <article className="fee-summary-item"><span>TUITION FEE</span><strong>Programme-specific</strong><p>The cost of training and programme delivery. Each programme has its own tuition fee and duration, displayed before an application is submitted.</p></article>
     </div>
-    <p className="fee-summary-footnote">The R250 application fee does not include, replace or offset the registration fee or tuition fee. Payment instructions are provided by the Centre; applications remain pending until the application fee is recorded as paid.</p>
+    <p className="fee-summary-footnote">The initial application and registration administration charges total R1,750 (R250 application fee plus R1,500 once-off registration fee). Tuition is additional and depends on the selected programme. These are separate charges.</p>
   </section>;
 }
 function Field({label,name,type='text',required=false,placeholder='',defaultValue}){return <label className="field">{label}<input name={name} type={type} required={required} placeholder={placeholder} defaultValue={defaultValue}/></label>;}
