@@ -164,7 +164,7 @@ function App() {
       }
       localStorage.setItem('litholi_token',r.token);setToken(r.token);setUser(r.user);goto('portal');
       flash(isRegister
-        ? 'Learner account created. Student number: '+r.student_number+'. Application reference: '+(r.application?.reference||'pending')+'. Application-fee invoice: '+(r.application_fee_invoice?.invoice_number||'issued')+'. The R250 fee is outstanding and review starts once payment is recorded.'+(r.cv_uploaded?' Your CV has been securely attached to this application.':'')
+        ? 'Learner account created. Student number: '+r.student_number+'. Application reference: '+(r.application?.reference||'pending')+'. Application-fee invoice: '+(r.application_fee_invoice?.invoice_number||'issued')+'. The R250 fee is outstanding and review starts once payment is recorded.'+(r.cv_uploaded?' Your CV has been securely attached to this application.':'')+(r.supporting_documents_uploaded?' '+r.supporting_documents_uploaded+' supporting document(s) securely attached.':'')
         : 'Welcome back, '+r.user.full_name+'.');
     }catch(err){flash(err.message);}
     finally{setBusy(false);}
@@ -449,6 +449,14 @@ function App() {
         <label className="field full">Upload your CV (optional)
           <input type="file" name="cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
           <small>PDF, DOC or DOCX · Maximum 8 MB. The CV is linked to your application reference and visible only to authorised admissions staff.</small>
+        </label>
+        <label className="field full">Supporting documents (optional)
+          <input type="file" name="supporting_documents" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png"/>
+          <small>Attach up to 8 files, maximum 8 MB each: ID or passport, latest qualification / certificates, proof of address, and any relevant funding evidence. Accepted formats: PDF, DOC, DOCX, JPG and PNG.</small>
+        </label>
+        <label className="field full">Supporting documents (optional)
+          <input type="file" name="supporting_documents" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png"/>
+          <small>Attach up to 8 files, maximum 8 MB each: ID or passport, latest qualification / certificates, proof of address, and any relevant funding evidence. Accepted formats: PDF, DOC, DOCX, JPG and PNG. You can select multiple files.</small>
         </label>
         </div><h3 className="form-section-title">Emergency contact and learner support</h3><div className="form-grid">
           <Field label="Emergency contact full name" name="emergency_contact_name"/><Field label="Emergency contact phone" name="emergency_contact_phone"/>
