@@ -149,7 +149,7 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const [selectedSession,setSelectedSession]=useState('');
   const [selectedAssessment,setSelectedAssessment]=useState('');
   const [markDrafts,setMarkDrafts]=useState({});
-  const [newCourse,setNewCourse]=useState({code:'',title:'',category:'Digital Skills',description:'',duration:'',is_published:false});
+  const [newCourse,setNewCourse]=useState({code:'',title:'',category:'Digital Skills',description:'',duration:'',indicative_fee:'',is_published:false});
   const [newEnrolment,setNewEnrolment]=useState({student_id:'',course_id:'',admission_application_id:'',cohort:'',start_date:'',expected_end_date:''});
   const [newSession,setNewSession]=useState({course_id:'',session_date:new Date().toISOString().slice(0,10),cohort:'',topic:''});
   const [newAssessment,setNewAssessment]=useState({course_id:'',title:'',description:'',due_date:'',max_mark:'100'});
@@ -218,11 +218,12 @@ export default function AdminDashboard({data,token,onNotice,role}) {
   const updateUser=(u,changes)=>action(()=>adminApi('/api/admin/users/'+u.id,{method:'PATCH',body:JSON.stringify(changes)},token),'User access updated.');
   const updateEnrolment=(e,status)=>action(()=>adminApi('/api/admin/enrolments/'+e.id,{method:'PATCH',body:JSON.stringify({status})},token),'Enrolment status updated.');
   const updateCourse=(c,is_published)=>action(()=>adminApi('/api/admin/courses/'+c.id,{method:'PATCH',body:JSON.stringify({is_published})},token),is_published?'Programme published.':'Programme moved to draft.');
+  const saveCourseFee=c=>action(()=>adminApi('/api/admin/courses/'+c.id,{method:'PATCH',body:JSON.stringify({indicative_fee:Number(c.feeDraft)})},token),'Course tuition fee updated.');
   const updateJob=(j,status)=>action(()=>adminApi('/api/admin/jobs/'+j.id,{method:'PATCH',body:JSON.stringify({status})},token),'Vacancy status updated.');
   const updateJobApp=(a,status)=>action(()=>adminApi('/api/admin/job-applications/'+a.id,{method:'PATCH',body:JSON.stringify({status})},token),'Candidate pipeline updated.');
   const revokeCertificate=c=>action(()=>adminApi('/api/admin/certificates/'+c.id,{method:'PATCH',body:JSON.stringify({status:'revoked'})},token),'Certificate revoked.');
   const publishAnnouncement=a=>action(()=>adminApi('/api/admin/announcements/'+a.id,{method:'PATCH',body:JSON.stringify({published:!a.published})},token),a.published?'Announcement unpublished.':'Announcement published.');
-  const submitCourse=async e=>{e.preventDefault();if(await action(()=>adminApi('/api/admin/courses',{method:'POST',body:JSON.stringify(newCourse)},token),'Programme saved.'))setNewCourse({code:'',title:'',category:'Digital Skills',description:'',duration:'',is_published:false});};
+  const submitCourse=async e=>{e.preventDefault();if(await action(()=>adminApi('/api/admin/courses',{method:'POST',body:JSON.stringify(newCourse)},token),'Programme saved.'))setNewCourse({code:'',title:'',category:'Digital Skills',description:'',duration:'',indicative_fee:'',is_published:false});};
   const submitEnrolment=async e=>{e.preventDefault();if(await action(()=>adminApi('/api/admin/enrolments',{method:'POST',body:JSON.stringify({...newEnrolment,student_id:Number(newEnrolment.student_id),course_id:Number(newEnrolment.course_id),admission_application_id:newEnrolment.admission_application_id?Number(newEnrolment.admission_application_id):undefined,start_date:newEnrolment.start_date||undefined,expected_end_date:newEnrolment.expected_end_date||undefined})},token),'Learner enrolled.'))setNewEnrolment({student_id:'',course_id:'',admission_application_id:'',cohort:'',start_date:'',expected_end_date:''});};
   const submitSession=async e=>{e.preventDefault();const saved=await action(async()=>{const r=await adminApi('/api/admin/attendance/sessions',{method:'POST',body:JSON.stringify({...newSession,course_id:Number(newSession.course_id)})},token);setSelectedSession(String(r.session.id));await loadRoster(String(r.session.id));},'Attendance session created.');if(saved)setNewSession({course_id:'',session_date:new Date().toISOString().slice(0,10),cohort:'',topic:''});};
   const loadRoster=async id=>{setSelectedSession(id);if(!id){setRoster([]);return;}try{const r=await adminApi('/api/admin/attendance/sessions/'+id+'/roster',{},token);setRoster((r.roster||[]).map(x=>({...x,status:x.status||''})));}catch(e){notifyError(e);}};
@@ -402,12 +403,13 @@ export default function AdminDashboard({data,token,onNotice,role}) {
           <Field label="Programme title *"><input required minLength="3" value={newCourse.title} onChange={e=>setNewCourse({...newCourse,title:e.target.value})}/></Field>
           <Field label="Division / category *"><input required value={newCourse.category} onChange={e=>setNewCourse({...newCourse,category:e.target.value})}/></Field>
           <Field label="Duration"><input value={newCourse.duration} onChange={e=>setNewCourse({...newCourse,duration:e.target.value})}/></Field>
+          <Field label="Tuition fee (ZAR) *"><input type="number" min="0" step="0.01" required value={newCourse.indicative_fee} onChange={e=>setNewCourse({...newCourse,indicative_fee:e.target.value})}/></Field>
           <Field label="Description *" wide><textarea required minLength="20" rows="3" value={newCourse.description} onChange={e=>setNewCourse({...newCourse,description:e.target.value})}/></Field>
           <label className="admin-check wide"><input type="checkbox" checked={newCourse.is_published} onChange={e=>setNewCourse({...newCourse,is_published:e.target.checked})}/> Publish immediately</label>
           <div className="wide"><button className="admin-btn primary">Save programme <ArrowRight size={14}/></button></div>
         </form></div>}
-        <Table headers={['Code','Programme','Division','Duration','Accreditation disclosure','Visibility']} empty={!courses.length?'No programmes found.':null}>
-          {courses.map(c=><tr key={c.id}><td>{c.code}</td><td><strong>{c.title}</strong><small>{c.description}</small></td><td>{c.category||'—'}</td><td>{c.duration||'—'}</td><td>{c.accreditation_status||'Not yet confirmed'}<small>{c.accrediting_body||''}</small></td><td>{isAdmin?<button className="admin-btn secondary small" onClick={()=>updateCourse(c,!c.is_published)}>{c.is_published?'Unpublish':'Publish'}</button>:<Status value={c.is_published?'published':'draft'}/>}</td></tr>)}
+        <Table headers={['Code','Programme','Division','Duration','Tuition fee','Accreditation disclosure','Visibility']} empty={!courses.length?'No programmes found.':null}>
+          {courses.map(c=><tr key={c.id}><td>{c.code}</td><td><strong>{c.title}</strong><small>{c.description}</small></td><td>{c.category||'—'}</td><td>{c.duration||'—'}</td><td><input aria-label={'Tuition fee for '+c.title} type="number" min="0" step="0.01" defaultValue={c.indicative_fee??''} onChange={e=>{c.feeDraft=e.target.value;}} style={{width:'110px'}}/><button className="admin-btn secondary small" disabled={busy} onClick={()=>saveCourseFee(c)}>Save fee</button>{c.indicative_fee!=null&&<small>{money(c.indicative_fee)}</small>}</td><td>{c.accreditation_status||'Not yet confirmed'}<small>{c.accrediting_body||''}</small></td><td>{isAdmin?<button className="admin-btn secondary small" onClick={()=>updateCourse(c,!c.is_published)}>{c.is_published?'Unpublish':'Publish'}</button>:<Status value={c.is_published?'published':'draft'}/>}</td></tr>)}
         </Table>
       </section>}
 
